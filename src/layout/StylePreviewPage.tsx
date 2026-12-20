@@ -7,7 +7,6 @@ import list from '../components/ListPage.module.css'
 import page from '../components/Page.module.css'
 import { pageTitle } from './pageTitle.ts'
 import styles from './StylePreviewPage.module.css'
-import { ThemeToggle } from './ThemeToggle.tsx'
 
 /*
  * TEMPORARY: a preview of the app's look (colors, buttons, fields, tables, badges, dialogs) to
@@ -19,14 +18,11 @@ export function StylePreviewPage() {
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   return (
-    <main>
+    <>
       <title>{pageTitle('Style preview')}</title>
-      <div className={styles.top}>
-        <h1>
-          <Icon name="wallet" size={26} /> mybudget
-        </h1>
-        <ThemeToggle />
-      </div>
+      <h1 className={styles.title}>
+        <Icon name="wallet" size={26} /> mybudget
+      </h1>
       <p className={page.hint}>A preview of the app's look, until its pages arrive.</p>
 
       <section aria-labelledby="accounts-heading">
@@ -243,7 +239,7 @@ export function StylePreviewPage() {
           </div>
         </dialog>
       </section>
-    </main>
+    </>
   )
 }
 
