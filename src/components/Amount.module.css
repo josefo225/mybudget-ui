@@ -1,0 +1,24 @@
+/*
+ * How money is shown. The color helps, but the text always carries the meaning too: a sign
+ * (+ / −) or a word ("owed"), never color alone. The Money formatting feature adds the
+ * component that uses these classes.
+ */
+.amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.inflow {
+  color: var(--color-inflow);
+}
+
+.outflow {
+  color: var(--color-outflow);
+}
+
+/* "owed" next to a credit card's debt. */
+.note {
+  margin-left: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
