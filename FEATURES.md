@@ -19,12 +19,16 @@ the backend: login and base currency, accounts, categories, transactions, transf
       the design tokens in `src/index.css` (from gatekeeper-ui); a placeholder home page and a
       not-found page; `CLAUDE.md`, this file, the API and login contracts in `docs/`,
       `README.md`; `.gitignore`. Scripts `dev`, `build`, `preview`, `lint`, `format`, `test`.
-- [ ] **Check the registration in gatekeeper (local):** data, no code here: application
+- [x] **Check the registration in gatekeeper (local):** data, no code here: application
       `mybudget` with client `mybudget-web` (redirect `http://localhost:5173/callback`,
       post-logout `http://localhost:5173/`, scopes `openid profile email`) and the owner's
       user granted `USER`, done in gatekeeper-ui if missing. `http://localhost:5173` is already
       in gatekeeper's and the backend's local CORS origins. The production registration goes to
       the README's *Deploy* section.
+- [ ] **Visual style:** a consistent look for the whole app (starting from gatekeeper-ui's
+      tokens), with its own identity where the owner wants it; inflow/outflow colors that are
+      never the only signal; contrast and visible focus. Usable on a laptop and a phone-sized
+      browser (the mobile app comes later).
 - [ ] **Login and logout:** copied from gatekeeper-ui: `oidc-client-ts` `UserManager`
       (tokens in memory, silent renew with the refresh token, revoke on logout); `/callback`
       returning to the page the user was on; every other route needs a logged-in user;
@@ -80,10 +84,6 @@ the backend: login and base currency, accounts, categories, transactions, transf
       `amountDecimals` (0–4) and `rateDecimals` (0–6, warning that few decimals make small
       rates look like zero), each with an optional description; create (`POST`) or change
       (`PUT`, with version).
-- [ ] **Visual style:** a consistent look for the whole app (starting from gatekeeper-ui's
-      tokens), with its own identity where the owner wants it; inflow/outflow colors that are
-      never the only signal; contrast and visible focus. Usable on a laptop and a phone-sized
-      browser (the mobile app comes later).
 - [ ] **README and deployment guide:** complete *Deploy* section (build arguments, static
       serving with the `index.html` fallback, HTTPS, CSP with gatekeeper's and the API's
       origins, production registration in gatekeeper, the origin to add to gatekeeper's and

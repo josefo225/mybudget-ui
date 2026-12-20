@@ -85,4 +85,31 @@ npm run build         # type check and production build into dist/
 
 ## Deploy
 
-To be completed by the *README and deployment guide* feature (see FEATURES.md).
+The rest of this section (build, serving, HTTPS, Docker) comes with the *README and deployment
+guide* feature (see FEATURES.md).
+
+### Registration in gatekeeper
+
+Each environment has its own registration, made as data in gatekeeper's admin UI
+(gatekeeper-ui), never in gatekeeper's configuration or SQL.
+
+**Local** (already done): application `mybudget`, client `mybudget-web` with redirect URI
+`http://localhost:5173/callback`, post-logout redirect URI `http://localhost:5173/` and scopes
+`openid profile email`. Each user who signed up gets access to `mybudget` with the role `USER`.
+`http://localhost:5173` is in gatekeeper's and the backend's local CORS origins.
+
+**Production**, with the app served at `https://<app-host>`:
+
+1. In gatekeeper-ui, on the `mybudget` application (create it with code `mybudget` if the
+   environment doesn't have it), register the client `mybudget-web`:
+   - redirect URI `https://<app-host>/callback`
+   - post-logout redirect URI `https://<app-host>/`
+   - scopes `openid`, `profile`, `email`
+
+   The URIs must match the app's address exactly (scheme, host, port, path).
+2. Add `https://<app-host>` (the origin, without a path or trailing slash) to gatekeeper's
+   allowed CORS origins (`GATEKEEPER_CORS_ALLOWEDORIGINS`) and to the mybudget backend's CORS
+   origins, so the browser can call gatekeeper's token endpoint and the API.
+3. Grant each user access to `mybudget` with the role `USER`.
+4. Build the app with `VITE_CLIENT_ID=mybudget-web` and gatekeeper's production issuer as
+   `VITE_GATEKEEPER_URL` (see *Settings*).
