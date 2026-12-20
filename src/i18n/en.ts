@@ -3,8 +3,18 @@ export const en = {
   'app.name': 'mybudget',
   'app.loading': 'Loading…',
 
+  'nav.label': 'Main',
+  'nav.skip': 'Skip to content',
+  'nav.accounts': 'Accounts',
+  'nav.transactions': 'Transactions',
+  'nav.categories': 'Categories',
+  'nav.settings': 'Settings',
   'theme.light': 'Light theme',
   'theme.dark': 'Dark theme',
+
+  'placeholder.text': 'This page comes with the next features.',
+
+  'dialog.cancel': 'Cancel',
 
   'auth.logout': 'Log out',
   'auth.login': 'Log in',

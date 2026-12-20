@@ -30,7 +30,7 @@ describe('StylePreviewPage', () => {
     await user.click((await screen.findAllByRole('button', { name: 'Close the account' }))[0])
     expect(dialog).toHaveAttribute('open')
 
-    await user.click(within(dialog).getByRole('button', { name: 'Keep it open' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     expect(dialog).not.toHaveAttribute('open')
   })
 })

@@ -1,7 +1,8 @@
-import { useRef, type FormEvent } from 'react'
+import type { FormEvent } from 'react'
 import { Link } from 'react-router'
 import amount from '../components/Amount.module.css'
 import { Badge } from '../components/Badge.tsx'
+import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { Icon } from '../components/Icon.tsx'
 import list from '../components/ListPage.module.css'
 import page from '../components/Page.module.css'
@@ -15,8 +16,6 @@ import styles from './StylePreviewPage.module.css'
  * amounts: nothing is calculated or formatted here.
  */
 export function StylePreviewPage() {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-
   return (
     <>
       <title>{pageTitle('Style preview')}</title>
@@ -221,23 +220,14 @@ export function StylePreviewPage() {
           <Icon name="power" /> Close the account
         </h2>
         <p className={page.hint}>Its transactions become read-only until it is reopened.</p>
-        <button type="button" className={page.dangerButton} onClick={() => dialogRef.current?.showModal()}>
-          Close the account
-        </button>
-        <dialog ref={dialogRef} aria-labelledby="dialog-heading">
-          <h2 id="dialog-heading">
-            <Icon name="alert" /> Close Savings?
-          </h2>
-          <p>Its transactions become read-only until it is reopened.</p>
-          <div className={styles.buttons}>
-            <button type="button" onClick={() => dialogRef.current?.close()}>
-              Keep it open
-            </button>
-            <button type="button" className={page.dangerButton} onClick={() => dialogRef.current?.close()}>
-              Close the account
-            </button>
-          </div>
-        </dialog>
+        <ConfirmButton
+          label="Close the account"
+          title="Close Savings?"
+          message="Its transactions become read-only until it is reopened."
+          confirmLabel="Close the account"
+          icon="power"
+          onConfirm={() => {}}
+        />
       </section>
     </>
   )

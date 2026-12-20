@@ -51,10 +51,14 @@ the backend: login and base currency, accounts, categories, transactions, transf
       `ErrorPage` (403 → "no access"); a test checks the 39 error codes and 5 field codes
       against the contract; every TEMPORARY English text moved to `en.ts` (the style preview
       keeps its sample text).
-- [ ] **Layout and navigation:** header (app name, user's name, logout, theme toggle),
+- [x] **Layout and navigation:** header (app name, user's name, logout, theme toggle),
       navigation between *Accounts*, *Transactions*, *Categories* and *Settings*, not-found
       and error pages, loading and empty states, confirmation dialog, back links, tab titles.
-      Copied from gatekeeper-ui.
+      Copied from gatekeeper-ui. Done: skip link, main navigation with the current section
+      marked (own row on phones), loading line; `BackLink` + `backTo`, `ConfirmButton` (with
+      the visual style's danger button), `EmptyState`; a TEMPORARY placeholder page per
+      section until its own feature. `Pagination`, `SortHeader` and `listParams` wait for
+      *Accounts list* (their first use).
 - [ ] **Base currency (finish signup):** after login, if `GET /configuration` has no
       `baseCurrency`, a page asks for it (picked from `GET /currencies`) before anything else
       and `POST`s it; explains it can't be changed later. Handles

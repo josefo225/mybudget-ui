@@ -1,4 +1,4 @@
-/* The frame of every page (from gatekeeper-ui). Layout and navigation adds the nav, skip link and loading line. */
+/* The frame of every page: header with the app name, navigation and account, the loading line and the skip link. */
 .header {
   position: sticky;
   top: 0;
@@ -21,12 +21,43 @@
   color: var(--color-primary);
 }
 
-.account {
+.nav {
   display: flex;
   flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-right: auto;
+}
+
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.navLink:hover {
+  color: var(--color-text);
+  background-color: var(--color-primary-soft);
+}
+
+/* The current section: marked by more than color (aria-current, bold and underline). */
+.active {
+  font-weight: 700;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.45em;
+  background-color: var(--color-primary-soft);
+}
+
+.account {
+  display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-left: auto;
 }
 
 .user {
@@ -34,8 +65,55 @@
   color: var(--color-text-muted);
 }
 
+.loading {
+  display: block;
+  min-height: 1.5rem;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-5) 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* Hidden until it gets the keyboard focus. */
+.skipLink {
+  position: absolute;
+  left: -10000px;
+}
+
+.skipLink:focus {
+  z-index: 2;
+  left: var(--space-4);
+  top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border-radius: var(--radius-sm);
+}
+
+/* Phones and narrow windows: the navigation gets its own full-width row below the app name. */
 @media (max-width: 40rem) {
   .header {
+    gap: var(--space-2) var(--space-3);
     padding: var(--space-2) var(--space-3);
+  }
+
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-right: 0;
+    justify-content: space-between;
+  }
+
+  .navLink {
+    padding: var(--space-2);
+  }
+
+  .account {
+    margin-left: auto;
+  }
+
+  .loading {
+    padding: var(--space-1) var(--space-3) 0;
   }
 }
