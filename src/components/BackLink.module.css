@@ -1,0 +1,22 @@
+.back {
+  margin: 0 0 var(--space-4);
+}
+
+/* Shaped like a secondary button, a little larger than the others. */
+.back a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.55rem 1.1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  text-decoration: none;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.back a:hover {
+  color: var(--color-text);
+  border-color: var(--color-primary);
+}

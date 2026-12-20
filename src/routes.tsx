@@ -3,6 +3,7 @@ import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { AppLayout } from './layout/AppLayout.tsx'
 import { ErrorPage } from './layout/ErrorPage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
+import { SectionPlaceholderPage } from './layout/SectionPlaceholderPage.tsx'
 import { t } from './i18n/t.ts'
 import { StylePreviewPage } from './layout/StylePreviewPage.tsx'
 
@@ -25,6 +26,11 @@ export const routes: RouteObject[] = [
     children: [
       // TEMPORARY: the style preview until the *Accounts list* feature takes "/" (see FEATURES.md).
       { index: true, element: <StylePreviewPage /> },
+      // TEMPORARY: each section's own feature replaces its placeholder (see FEATURES.md).
+      { path: 'accounts', element: <SectionPlaceholderPage title={t('nav.accounts')} /> },
+      { path: 'transactions', element: <SectionPlaceholderPage title={t('nav.transactions')} /> },
+      { path: 'categories', element: <SectionPlaceholderPage title={t('nav.categories')} /> },
+      { path: 'settings', element: <SectionPlaceholderPage title={t('nav.settings')} /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
