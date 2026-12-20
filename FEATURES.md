@@ -42,11 +42,15 @@ the backend: login and base currency, accounts, categories, transactions, transf
       the app name, the user's name, the theme toggle and logout) and a temporary `ErrorPage`
       (failed callback or gatekeeper unreachable: "Try again", no automatic retry); texts in
       plain English until *API module and errors*; README *Browser checks* (`npm run e2e`).
-- [ ] **API module and errors:** copied from gatekeeper-ui and adapted: `fetch` wrapper
+- [x] **API module and errors:** copied from gatekeeper-ui and adapted: `fetch` wrapper
       (base URL `${VITE_API_URL}/api/v1`, bearer token, `X-Request-Id`, JSON, `ApiError`), an
       `Idempotency-Key` option for creates; `401` → one silent renew and retry, then login;
       `403` → "no access"; translations with `t(key, args)` and a message for every error and
       field code of the API contract; error with "Error id", field errors, the `409` message.
+      Done: `runAction`, `formatDateTime`, `ErrorMessage`, `FieldError` and the shared
+      `ErrorPage` (403 → "no access"); a test checks the 39 error codes and 5 field codes
+      against the contract; every TEMPORARY English text moved to `en.ts` (the style preview
+      keeps its sample text).
 - [ ] **Layout and navigation:** header (app name, user's name, logout, theme toggle),
       navigation between *Accounts*, *Transactions*, *Categories* and *Settings*, not-found
       and error pages, loading and empty states, confirmation dialog, back links, tab titles.

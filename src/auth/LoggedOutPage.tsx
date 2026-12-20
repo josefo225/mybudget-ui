@@ -1,5 +1,6 @@
 import { useLocation } from 'react-router'
 import { login } from './userManager.ts'
+import { t } from '../i18n/t.ts'
 
 /** Shown when the session ended while the app was open (e.g. the token renewal failed). */
 export function LoggedOutPage() {
@@ -11,13 +12,12 @@ export function LoggedOutPage() {
     })
   }
 
-  // TEMPORARY: plain English until the *API module and errors* feature adds the translations (t).
   return (
     <main>
-      <h1>You have been logged out</h1>
-      <p>Your session ended. Log in again to continue where you were.</p>
+      <h1>{t('auth.loggedOut.title')}</h1>
+      <p>{t('auth.loggedOut.text')}</p>
       <button type="button" onClick={handleLogin}>
-        Log in
+        {t('auth.login')}
       </button>
     </main>
   )

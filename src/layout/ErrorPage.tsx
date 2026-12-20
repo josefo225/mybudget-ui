@@ -1,25 +1,44 @@
+import { useEffect } from 'react'
 import { Link, useRouteError } from 'react-router'
+import { ApiError } from '../api/ApiError.ts'
+import { NoAccessPage } from '../auth/NoAccessPage.tsx'
+import { useAuthUser } from '../auth/useAuthUser.ts'
+import { ErrorMessage } from '../components/ErrorMessage.tsx'
+import { t } from '../i18n/t.ts'
 import { pageTitle } from './pageTitle.ts'
 
 type ErrorPageProps = {
+  /** What went wrong, when the route knows better than "the page could not be shown". */
   text?: string
 }
 
 /**
- * A route's errorElement: what went wrong and a way to try again (never an automatic retry, so
- * a failing login can't loop). TEMPORARY: the *API module and errors* feature replaces it with
- * gatekeeper-ui's ErrorPage (translated by code, with the error id).
+ * A route's errorElement: an API error a loader threw (translated by its code, with the request
+ * id) or any other error the page can't handle, with a way to try again (never an automatic
+ * retry, so a failing login can't loop). Unknown addresses get NotFoundPage instead.
  */
-export function ErrorPage({ text = 'The page could not be shown. Try again.' }: ErrorPageProps) {
+export function ErrorPage({ text = t('error.page') }: ErrorPageProps) {
   const error = useRouteError()
-  console.error('Route error', error)
+  const user = useAuthUser()
+  const forbidden = error instanceof ApiError && error.status === 403
+
+  useEffect(() => {
+    if (!forbidden) {
+      console.error(error)
+    }
+  }, [error, forbidden])
+
+  if (forbidden) {
+    // A page's loader was refused: the account has no USER role in mybudget (any more).
+    return <NoAccessPage email={user?.profile.email ?? user?.profile.sub ?? ''} />
+  }
 
   return (
     <main>
-      <title>{pageTitle('Something went wrong')}</title>
-      <h1>Something went wrong</h1>
-      <p>{text}</p>
-      <Link to="/">Try again</Link>
+      <title>{pageTitle(t('error.title'))}</title>
+      <h1>{t('error.title')}</h1>
+      {error instanceof ApiError ? <ErrorMessage error={error} /> : <p>{text}</p>}
+      <Link to="/">{t('error.tryAgain')}</Link>
     </main>
   )
 }

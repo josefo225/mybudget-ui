@@ -1,0 +1,26 @@
+.error {
+  display: flex;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-text);
+  background-color: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+}
+
+.icon {
+  margin-top: 0.15rem;
+  color: var(--color-danger);
+}
+
+.error p {
+  margin: 0;
+}
+
+.requestId {
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
