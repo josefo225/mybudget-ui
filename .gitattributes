@@ -1,0 +1,2 @@
+# LF everywhere, also in Windows working copies: Prettier expects LF (`npm run format:check`).
+* text=auto eol=lf

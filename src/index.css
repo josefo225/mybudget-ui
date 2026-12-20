@@ -1,0 +1,281 @@
+/*
+ * Global styles: the design tokens (dark theme first, light with data-theme="light"), a small
+ * reset and the base look of native elements. Component styles go in CSS modules and use the
+ * tokens, never literal colors. Every text/background pair meets WCAG AA in both themes.
+ */
+
+/* Dark: the default. */
+:root {
+  color-scheme: dark;
+  --color-bg: #14111b;
+  --color-surface: #1d1927;
+  --color-surface-raised: #262131;
+  --color-input: #120f18;
+  --color-border: #3a3349;
+  --color-border-strong: #544a68;
+  --color-text: #ece8f4;
+  --color-text-muted: #aaa2bd;
+  --color-primary: #a78bfa;
+  --color-primary-hover: #c4b5fd;
+  --color-on-primary: #1a1226;
+  --color-primary-soft: rgb(167 139 250 / 14%);
+  --color-danger: #f87171;
+  --color-danger-solid: #dc2626;
+  --color-danger-solid-hover: #b91c1c;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: rgb(248 113 113 / 12%);
+  --color-success: #4ade80;
+  --color-success-soft: rgb(74 222 128 / 12%);
+  --color-warning: #fbbf24;
+  --color-warning-soft: rgb(251 191 36 / 14%);
+  --color-focus: #c4b5fd;
+  --color-backdrop: rgb(6 4 10 / 70%);
+  --color-header: #100d16;
+  --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 25%);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #f6f4fa;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f1edf8;
+  --color-input: #ffffff;
+  --color-border: #ddd6ea;
+  --color-border-strong: #b9aed0;
+  --color-text: #1d1726;
+  --color-text-muted: #5d5670;
+  --color-primary: #6d28d9;
+  --color-primary-hover: #5b21b6;
+  --color-on-primary: #ffffff;
+  --color-primary-soft: rgb(109 40 217 / 9%);
+  --color-danger: #b91c1c;
+  --color-danger-solid: #b91c1c;
+  --color-danger-solid-hover: #991b1b;
+  --color-on-danger: #ffffff;
+  --color-danger-soft: rgb(185 28 28 / 7%);
+  --color-success: #15803d;
+  --color-success-soft: rgb(21 128 61 / 9%);
+  --color-warning: #92400e;
+  --color-warning-soft: rgb(217 119 6 / 12%);
+  --color-focus: #7c3aed;
+  --color-backdrop: rgb(29 23 38 / 50%);
+  --color-header: #ffffff;
+  --shadow: 0 1px 2px rgb(29 23 38 / 6%), 0 4px 16px rgb(29 23 38 / 6%);
+}
+
+/* Sizes, the same in both themes. */
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-pill: 999px;
+  --font-size-sm: 0.875rem;
+  --font-size-xs: 0.8rem;
+  --content-width: 72rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-5);
+}
+
+h1 {
+  margin: 0 0 var(--space-4);
+  font-size: 1.75rem;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 1.15rem;
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-primary-hover);
+}
+
+/* The focus must always be visible (keyboard users). */
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Buttons: secondary by default; a form's submit button is the primary action. */
+button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--color-primary);
+}
+
+button[type='submit'] {
+  color: var(--color-on-primary);
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+button[type='submit']:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Form fields. */
+input:not([type='checkbox'], [type='radio'], [type='hidden']),
+select,
+textarea {
+  padding: 0.45rem 0.65rem;
+  font: inherit;
+  color: var(--color-text);
+  background-color: var(--color-input);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+input:read-only:not([type='checkbox']) {
+  background-color: var(--color-surface-raised);
+}
+
+input[aria-invalid='true'],
+select[aria-invalid='true'],
+textarea[aria-invalid='true'],
+fieldset[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+input[type='checkbox'] {
+  width: 1.05rem;
+  height: 1.05rem;
+  accent-color: var(--color-primary);
+}
+
+label {
+  font-weight: 500;
+}
+
+fieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+legend {
+  padding: 0 var(--space-1);
+  font-weight: 500;
+}
+
+/* Tables: data lists (users, applications, access, clients). */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+th,
+td {
+  padding: 0.6rem 0.85rem;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+tr:last-child td {
+  border-bottom: none;
+}
+
+th {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  background-color: var(--color-surface-raised);
+}
+
+th a {
+  color: inherit;
+  text-decoration: none;
+}
+
+th a:hover {
+  color: var(--color-primary);
+}
+
+tbody tr:hover {
+  background-color: var(--color-primary-soft);
+}
+
+/* Native modal dialogs (confirmations, the roles editor). */
+dialog {
+  padding: var(--space-5) var(--space-6);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+dialog::backdrop {
+  background-color: var(--color-backdrop);
+}
+
+dialog h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+  font-size: 1.2rem;
+}

@@ -1,0 +1,120 @@
+# Features
+
+Work on one feature at a time, in the order listed. New features discovered during a session
+go into Phase 2 (or into Phase 1 only if the goal can't be met without them).
+
+Status: `[ ]` todo · `[~]` in progress · `[x]` done
+
+## Phase 1 — the web app
+
+The goal: a user logs in through gatekeeper and manages their money from the browser with
+everything the backend offers today ([docs/mybudget-api.md](docs/mybudget-api.md)): base
+currency, accounts, categories, transactions, transfers and settings. Build order suggested by
+the backend: login and base currency, accounts, categories, transactions, transfers, settings.
+
+- [x] **Project setup:** Vite + React + TypeScript (strict) on Node 22.22+, dev server on
+      exactly port `5173` (`strictPort`); React Router (data mode); oxlint + Prettier; Vitest +
+      React Testing Library; `config.ts` reading `VITE_GATEKEEPER_URL`, `VITE_CLIENT_ID` and
+      `VITE_API_URL` (`.env.development` with the local values, `.env.test` with fake ones);
+      the design tokens in `src/index.css` (from gatekeeper-ui); a placeholder home page and a
+      not-found page; `CLAUDE.md`, this file, the API and login contracts in `docs/`,
+      `README.md`; `.gitignore`. Scripts `dev`, `build`, `preview`, `lint`, `format`, `test`.
+- [ ] **Check the registration in gatekeeper (local):** data, no code here: application
+      `mybudget` with client `mybudget-web` (redirect `http://localhost:5173/callback`,
+      post-logout `http://localhost:5173/`, scopes `openid profile email`) and the owner's
+      user granted `USER`, done in gatekeeper-ui if missing. `http://localhost:5173` is already
+      in gatekeeper's and the backend's local CORS origins. The production registration goes to
+      the README's *Deploy* section.
+- [ ] **Login and logout:** copied from gatekeeper-ui: `oidc-client-ts` `UserManager`
+      (tokens in memory, silent renew with the refresh token, revoke on logout); `/callback`
+      returning to the page the user was on; every other route needs a logged-in user;
+      "no access" page when `roles` lacks `USER` (no login loop on `403`); renewal failure →
+      logged out; the user's name and logout in the header. Playwright check of login, reload
+      and logout against the local gatekeeper.
+- [ ] **API module and errors:** copied from gatekeeper-ui and adapted: `fetch` wrapper
+      (base URL `${VITE_API_URL}/api/v1`, bearer token, `X-Request-Id`, JSON, `ApiError`), an
+      `Idempotency-Key` option for creates; `401` → one silent renew and retry, then login;
+      `403` → "no access"; translations with `t(key, args)` and a message for every error and
+      field code of the API contract; error with "Error id", field errors, the `409` message.
+- [ ] **Layout and navigation:** header (app name, user's name, logout, theme toggle),
+      navigation between *Accounts*, *Transactions*, *Categories* and *Settings*, not-found
+      and error pages, loading and empty states, confirmation dialog, back links, tab titles.
+      Copied from gatekeeper-ui.
+- [ ] **Base currency (finish signup):** after login, if `GET /configuration` has no
+      `baseCurrency`, a page asks for it (picked from `GET /currencies`) before anything else
+      and `POST`s it; explains it can't be changed later. Handles
+      `configuration.baseCurrencyMissing` from any page by sending the user there.
+- [ ] **Money formatting:** one shared formatter in `src/money/` for amounts (string in,
+      `Intl.NumberFormat` with the string's own decimals, symbol and code when ambiguous, sign
+      by `type`, "owed" for credit card debt) and dates (`YYYY-MM-DD` without `new Date()`).
+      Unit tests with big amounts and every currency.
+- [ ] **Accounts list (first screen):** paged table of the user's accounts with their current
+      balance (`GET /accounts?active=true&includeProjected=false`): name, type, bank,
+      currency, balance in its own currency. Filters `name` and status (open by default),
+      a "include planned" choice, sorting and paging in the URL. No totals (not available yet).
+- [ ] **Account detail, create and edit:** `GET /accounts/{id}`; create (name, currency from
+      `GET /currencies`, type, bank); edit (name, type, bank, with version; the currency
+      can't change); close / reopen (`PATCH /active`, with confirmation; a closed account's
+      transactions are read-only); set the initial balance (an `INITIAL` transaction, once).
+- [ ] **Categories:** the tree (`GET /categories`, filters `active` and `name` with their
+      ancestors); create (root or child; no "add child" at the last level), edit and move
+      (`PUT`, not under itself or a descendant), close (warning that its descendants close too)
+      and reopen. Handles `category.nameTaken`, `category.maxDepth`, `category.parentCycle`,
+      `category.parentInactive`.
+- [ ] **Transactions list:** paged (`GET /transactions`), newest first; filters account,
+      category (with subcategories), uncategorized, type, status, date range, description;
+      kept in the URL. Transfers shown as transfers (their two sides linked), statuses as
+      badges, amounts with sign and currency.
+- [ ] **Create and edit transactions:** create (account, date, description, type, amount,
+      exchange rate only when the account isn't in the base currency, open categories,
+      status, bank fields) with an `Idempotency-Key` per action; edit from `GET /{id}` (exact
+      numbers; a closed category still shown); change status (`PATCH /status`, also back from
+      `RECONCILED` to `PENDING`); delete (permanent, with confirmation). Reconciled and
+      transfer transactions not editable here.
+- [ ] **Transfers:** create (from and to accounts, date, description, amounts: one field when
+      both have the same currency, optional rate, `baseRate` only when neither account is in
+      the base currency, status) with an `Idempotency-Key`; edit the amounts (`fromVersion`,
+      `toVersion`); delete both sides (with confirmation). Not editable when a side is
+      reconciled or an account is closed.
+- [ ] **Settings:** the user's settings (`GET /configuration`): base currency (read only),
+      `amountDecimals` (0–4) and `rateDecimals` (0–6, warning that few decimals make small
+      rates look like zero), each with an optional description; create (`POST`) or change
+      (`PUT`, with version).
+- [ ] **Visual style:** a consistent look for the whole app (starting from gatekeeper-ui's
+      tokens), with its own identity where the owner wants it; inflow/outflow colors that are
+      never the only signal; contrast and visible focus. Usable on a laptop and a phone-sized
+      browser (the mobile app comes later).
+- [ ] **README and deployment guide:** complete *Deploy* section (build arguments, static
+      serving with the `index.html` fallback, HTTPS, CSP with gatekeeper's and the API's
+      origins, production registration in gatekeeper, the origin to add to gatekeeper's and
+      the backend's CORS); `Dockerfile`, `nginx/default.conf.template`, `.dockerignore` and a
+      `compose.yaml` on `127.0.0.1:5173`, copied from gatekeeper-ui.
+
+## Phase 2 — extras
+
+Done after Phase 1, in any order the owner chooses. Several need a backend feature first.
+
+- [ ] **Generated API types:** generate the TypeScript types from the backend's OpenAPI
+      (`npx openapi-typescript http://localhost:8082/v3/api-docs -o src/api/schema.d.ts`)
+      instead of writing them by hand, as the backend suggests. The owner decides.
+- [ ] **Second language:** a Spanish translation file next to the English one, and a language
+      picker (or the browser's language).
+- [ ] **Uncategorized inbox:** a view of the transactions that still need a category
+      (`uncategorized=true`) to categorize them quickly.
+- [ ] **Reports:** totals across accounts, income and expenses by period or category (needs
+      the backend's *Reports*).
+- [ ] **Budgets** (needs the backend's budgets): several budgets with a period and a planned
+      amount per category; under / at / over per category for a chosen start date.
+- [ ] **Recurring transactions** (needs the backend's feature): rules that create planned
+      transactions; asking for the exchange rate when one is saved.
+- [ ] **Import bank files** (needs the backend's feature).
+- [ ] **Change the base currency** (needs the backend's feature).
+- [ ] **Mobile app (Capacitor):** needs gatekeeper's mobile login (system browser,
+      private-scheme redirect) and its own client.
+
+## Not planned
+
+- A login, signup or "change password" form in this app: those pages are gatekeeper's own.
+- Calculations in the frontend (balances, totals, conversions): the backend provides them.
+- Keeping tokens in `localStorage` or `sessionStorage` to survive reloads: gatekeeper's session
+  already brings the user back without the password.
