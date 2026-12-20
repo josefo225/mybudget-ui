@@ -1,0 +1,34 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter } from 'react-router'
+import { RouterProvider } from 'react-router/dom'
+import { describe, expect, it } from 'vitest'
+import { routes } from '../routes.tsx'
+
+function renderPreview() {
+  render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/'] })} />)
+}
+
+describe('StylePreviewPage', () => {
+  it('shows the sample lists with amounts that carry their sign', async () => {
+    renderPreview()
+    expect(await screen.findByRole('heading', { level: 1, name: 'mybudget' })).toBeInTheDocument()
+    const transactions = screen.getAllByRole('table')[1]
+    expect(within(transactions).getByText('−₡2,500.50')).toBeInTheDocument()
+    expect(within(transactions).getByText('+₡850,000.00')).toBeInTheDocument()
+    expect(screen.getByText('owed')).toBeInTheDocument()
+  })
+
+  it('opens and closes the confirmation dialog', async () => {
+    const user = userEvent.setup()
+    renderPreview()
+    const dialog = screen.getByRole('dialog', { hidden: true })
+    expect(dialog).not.toHaveAttribute('open')
+
+    await user.click((await screen.findAllByRole('button', { name: 'Close the account' }))[0])
+    expect(dialog).toHaveAttribute('open')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Keep it open' }))
+    expect(dialog).not.toHaveAttribute('open')
+  })
+})

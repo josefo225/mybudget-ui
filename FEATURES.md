@@ -25,10 +25,14 @@ the backend: login and base currency, accounts, categories, transactions, transf
       user granted `USER`, done in gatekeeper-ui if missing. `http://localhost:5173` is already
       in gatekeeper's and the backend's local CORS origins. The production registration goes to
       the README's *Deploy* section.
-- [ ] **Visual style:** a consistent look for the whole app (starting from gatekeeper-ui's
+- [x] **Visual style:** a consistent look for the whole app (starting from gatekeeper-ui's
       tokens), with its own identity where the owner wants it; inflow/outflow colors that are
       never the only signal; contrast and visible focus. Usable on a laptop and a phone-sized
-      browser (the mobile app comes later).
+      browser (the mobile app comes later). Done: emerald as the main color (the owner's
+      choice), dark theme by default with a saved toggle, lime inflows and red outflows with
+      their sign, WCAG AA contrast in both themes, phone and touch sizes; `Icon` (money
+      icons), `Badge`, page, list and amount styles copied or added; a temporary style preview
+      page at `/` until the accounts list.
 - [ ] **Login and logout:** copied from gatekeeper-ui: `oidc-client-ts` `UserManager`
       (tokens in memory, silent renew with the refresh token, revoke on logout); `/callback`
       returning to the page the user was on; every other route needs a logged-in user;

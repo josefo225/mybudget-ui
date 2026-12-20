@@ -4,63 +4,67 @@
  * tokens, never literal colors. Every text/background pair meets WCAG AA in both themes.
  */
 
-/* Dark: the default. */
+/* Dark: the default. Emerald is the main color; inflow (lime) and outflow (red) mark money. */
 :root {
   color-scheme: dark;
-  --color-bg: #14111b;
-  --color-surface: #1d1927;
-  --color-surface-raised: #262131;
-  --color-input: #120f18;
-  --color-border: #3a3349;
-  --color-border-strong: #544a68;
-  --color-text: #ece8f4;
-  --color-text-muted: #aaa2bd;
-  --color-primary: #a78bfa;
-  --color-primary-hover: #c4b5fd;
-  --color-on-primary: #1a1226;
-  --color-primary-soft: rgb(167 139 250 / 14%);
+  --color-bg: #0f1513;
+  --color-surface: #161e1b;
+  --color-surface-raised: #1e2824;
+  --color-input: #0c1110;
+  --color-border: #2c3a35;
+  --color-border-strong: #5b7369;
+  --color-text: #e6eeea;
+  --color-text-muted: #9fb2aa;
+  --color-primary: #34d399;
+  --color-primary-hover: #6ee7b7;
+  --color-on-primary: #052e1f;
+  --color-primary-soft: rgb(52 211 153 / 13%);
   --color-danger: #f87171;
   --color-danger-solid: #dc2626;
   --color-danger-solid-hover: #b91c1c;
   --color-on-danger: #ffffff;
   --color-danger-soft: rgb(248 113 113 / 12%);
-  --color-success: #4ade80;
-  --color-success-soft: rgb(74 222 128 / 12%);
+  --color-success: #a3e635;
+  --color-success-soft: rgb(163 230 53 / 12%);
   --color-warning: #fbbf24;
   --color-warning-soft: rgb(251 191 36 / 14%);
-  --color-focus: #c4b5fd;
-  --color-backdrop: rgb(6 4 10 / 70%);
-  --color-header: #100d16;
+  --color-inflow: #a3e635;
+  --color-outflow: #f87171;
+  --color-focus: #6ee7b7;
+  --color-backdrop: rgb(3 8 6 / 70%);
+  --color-header: #0b100e;
   --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 4px 16px rgb(0 0 0 / 25%);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-bg: #f6f4fa;
+  --color-bg: #f4f7f5;
   --color-surface: #ffffff;
-  --color-surface-raised: #f1edf8;
+  --color-surface-raised: #ecf2ef;
   --color-input: #ffffff;
-  --color-border: #ddd6ea;
-  --color-border-strong: #b9aed0;
-  --color-text: #1d1726;
-  --color-text-muted: #5d5670;
-  --color-primary: #6d28d9;
-  --color-primary-hover: #5b21b6;
+  --color-border: #d5e0db;
+  --color-border-strong: #7a8f86;
+  --color-text: #14201b;
+  --color-text-muted: #52645c;
+  --color-primary: #047857;
+  --color-primary-hover: #065f46;
   --color-on-primary: #ffffff;
-  --color-primary-soft: rgb(109 40 217 / 9%);
+  --color-primary-soft: rgb(4 120 87 / 9%);
   --color-danger: #b91c1c;
   --color-danger-solid: #b91c1c;
   --color-danger-solid-hover: #991b1b;
   --color-on-danger: #ffffff;
   --color-danger-soft: rgb(185 28 28 / 7%);
-  --color-success: #15803d;
-  --color-success-soft: rgb(21 128 61 / 9%);
+  --color-success: #3f6212;
+  --color-success-soft: rgb(77 124 15 / 10%);
   --color-warning: #92400e;
   --color-warning-soft: rgb(217 119 6 / 12%);
-  --color-focus: #7c3aed;
-  --color-backdrop: rgb(29 23 38 / 50%);
+  --color-inflow: #3f6212;
+  --color-outflow: #b91c1c;
+  --color-focus: #047857;
+  --color-backdrop: rgb(20 32 27 / 50%);
   --color-header: #ffffff;
-  --shadow: 0 1px 2px rgb(29 23 38 / 6%), 0 4px 16px rgb(29 23 38 / 6%);
+  --shadow: 0 1px 2px rgb(20 32 27 / 6%), 0 4px 16px rgb(20 32 27 / 6%);
 }
 
 /* Sizes, the same in both themes. */
@@ -212,7 +216,8 @@ legend {
   font-weight: 500;
 }
 
-/* Tables: data lists (users, applications, access, clients). */
+/* Tables: data lists (accounts, transactions). On narrow screens a list wraps its table in
+   ListPage's tableScroll, so it scrolls sideways instead of widening the page. */
 table {
   width: 100%;
   border-collapse: separate;
@@ -258,7 +263,7 @@ tbody tr:hover {
   background-color: var(--color-primary-soft);
 }
 
-/* Native modal dialogs (confirmations, the roles editor). */
+/* Native modal dialogs (confirmations). */
 dialog {
   padding: var(--space-5) var(--space-6);
   color: var(--color-text);
@@ -278,4 +283,33 @@ dialog h2 {
   gap: var(--space-2);
   margin: 0 0 var(--space-3);
   font-size: 1.2rem;
+}
+
+/* Phones and narrow windows: less padding, smaller headings. */
+@media (max-width: 40rem) {
+  main {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  h1 {
+    font-size: 1.45rem;
+  }
+
+  th,
+  td {
+    padding: 0.5rem 0.6rem;
+  }
+
+  dialog {
+    padding: var(--space-4);
+  }
+}
+
+/* Touch screens: controls at least 44px high, so a finger hits them. */
+@media (pointer: coarse) {
+  button,
+  input:not([type='checkbox'], [type='radio'], [type='hidden']),
+  select {
+    min-height: 2.75rem;
+  }
 }

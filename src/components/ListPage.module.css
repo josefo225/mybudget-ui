@@ -1,0 +1,47 @@
+/* The pieces every list page shares (accounts, transactions). */
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--font-size-sm);
+}
+
+.empty {
+  padding: 1.5rem 0;
+  color: var(--color-text-muted);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+/* Wraps a table: on narrow screens it scrolls sideways instead of widening the page. */
+.tableScroll {
+  overflow-x: auto;
+  border-radius: var(--radius);
+}
+
+/* A column of numbers (amounts, balances): right-aligned, digits of equal width. */
+.numeric {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}

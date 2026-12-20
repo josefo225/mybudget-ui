@@ -9,7 +9,7 @@ function renderAt(path: string) {
 }
 
 describe('routes', () => {
-  it('shows the home page at /', async () => {
+  it('shows the style preview at /', async () => {
     renderAt('/')
     expect(await screen.findByRole('heading', { level: 1, name: 'mybudget' })).toBeInTheDocument()
   })

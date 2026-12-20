@@ -1,14 +1,13 @@
 import type { RouteObject } from 'react-router'
-import { HomePage } from './layout/HomePage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
+import { StylePreviewPage } from './layout/StylePreviewPage.tsx'
 
 /** Every route of the app. main.tsx builds the browser router from them; tests use a memory router. */
 export const routes: RouteObject[] = [
   {
-    // TEMPORARY: a placeholder home page until the *Login and logout* and *Layout and navigation*
-    // features add the login, the layout and the real pages (see FEATURES.md).
+    // TEMPORARY: the style preview until the *Accounts list* feature takes "/" (see FEATURES.md).
     index: true,
-    element: <HomePage />,
+    element: <StylePreviewPage />,
   },
   { path: '*', element: <NotFoundPage /> },
 ]
