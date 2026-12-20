@@ -3,10 +3,10 @@ import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { AppLayout } from './layout/AppLayout.tsx'
 import { ErrorPage } from './layout/ErrorPage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
+import { t } from './i18n/t.ts'
 import { StylePreviewPage } from './layout/StylePreviewPage.tsx'
 
-// TEMPORARY: plain English until the *API module and errors* feature adds the translations (t).
-const loading = <p>Loading…</p>
+const loading = <p>{t('app.loading')}</p>
 
 /** Every route of the app. main.tsx builds the browser router from them; tests use a memory router. */
 export const routes: RouteObject[] = [
@@ -14,7 +14,7 @@ export const routes: RouteObject[] = [
     path: '/callback',
     loader: callbackLoader,
     hydrateFallbackElement: loading,
-    errorElement: <ErrorPage text="The login could not be completed. Try again." />,
+    errorElement: <ErrorPage text={t('error.loginFailed')} />,
   },
   {
     // Every page below needs a logged-in user.

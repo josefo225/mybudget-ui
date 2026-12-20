@@ -6,6 +6,7 @@ import { useAuthUser } from '../auth/useAuthUser.ts'
 import { hasUserRole } from '../auth/userManager.ts'
 import { Icon } from '../components/Icon.tsx'
 import styles from './AppLayout.module.css'
+import { t } from '../i18n/t.ts'
 import { ThemeToggle } from './ThemeToggle.tsx'
 
 /**
@@ -28,7 +29,7 @@ export function AppLayout() {
       <header className={styles.header}>
         <span className={styles.appName}>
           <Icon name="wallet" size={24} />
-          mybudget
+          {t('app.name')}
         </span>
         <div className={styles.account}>
           <ThemeToggle />
