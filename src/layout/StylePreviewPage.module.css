@@ -1,14 +1,6 @@
 /* TEMPORARY: only for the style preview page (see StylePreviewPage.tsx). */
 
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.top h1 {
+.title {
   display: flex;
   align-items: center;
   gap: var(--space-2);

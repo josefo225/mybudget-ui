@@ -33,12 +33,15 @@ the backend: login and base currency, accounts, categories, transactions, transf
       their sign, WCAG AA contrast in both themes, phone and touch sizes; `Icon` (money
       icons), `Badge`, page, list and amount styles copied or added; a temporary style preview
       page at `/` until the accounts list.
-- [ ] **Login and logout:** copied from gatekeeper-ui: `oidc-client-ts` `UserManager`
+- [x] **Login and logout:** copied from gatekeeper-ui: `oidc-client-ts` `UserManager`
       (tokens in memory, silent renew with the refresh token, revoke on logout); `/callback`
       returning to the page the user was on; every other route needs a logged-in user;
       "no access" page when `roles` lacks `USER` (no login loop on `403`); renewal failure →
       logged out; the user's name and logout in the header. Playwright check of login, reload
-      and logout against the local gatekeeper.
+      and logout against the local gatekeeper. Done with a minimal `AppLayout` (header with
+      the app name, the user's name, the theme toggle and logout) and a temporary `ErrorPage`
+      (failed callback or gatekeeper unreachable: "Try again", no automatic retry); texts in
+      plain English until *API module and errors*; README *Browser checks* (`npm run e2e`).
 - [ ] **API module and errors:** copied from gatekeeper-ui and adapted: `fetch` wrapper
       (base URL `${VITE_API_URL}/api/v1`, bearer token, `X-Request-Id`, JSON, `ApiError`), an
       `Idempotency-Key` option for creates; `401` → one silent renew and retry, then login;

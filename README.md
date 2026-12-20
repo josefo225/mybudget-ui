@@ -83,6 +83,19 @@ npm run test          # Vitest
 npm run build         # type check and production build into dist/
 ```
 
+## Browser checks
+
+`npm run e2e` runs the Playwright checks in `e2e/` (login, reload without the password,
+logout) in Playwright's own Chromium, against the local gatekeeper and backend. It starts the
+dev server if it isn't running. It needs a local account with the `USER` role in mybudget, given
+only in the environment (never in a file):
+
+```powershell
+$env:E2E_USER_EMAIL = 'you@example.com'; $env:E2E_USER_PASSWORD = '…'; npm run e2e
+```
+
+Once per machine: `npx playwright install chromium`.
+
 ## Deploy
 
 The rest of this section (build, serving, HTTPS, Docker) comes with the *README and deployment
