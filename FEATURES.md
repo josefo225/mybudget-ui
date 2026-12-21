@@ -67,10 +67,14 @@ the backend: login and base currency, accounts, categories, transactions, transf
       `/welcome` (no navigation there); currency names in the browser's language; an
       already-set currency (`configuration.alreadySet`) just goes home; types `Setting` and
       `Currency`.
-- [ ] **Money formatting:** one shared formatter in `src/money/` for amounts (string in,
+- [x] **Money formatting:** one shared formatter in `src/money/` for amounts (string in,
       `Intl.NumberFormat` with the string's own decimals, symbol and code when ambiguous, sign
       by `type`, "owed" for credit card debt) and dates (`YYYY-MM-DD` without `new Date()`).
-      Unit tests with big amounts and every currency.
+      Unit tests with big amounts and every currency. Done: `formatAmount`,
+      `formatFlowAmount`, `formatRate`, `formatDate` (UTC on both ends: the day never shifts),
+      `sharesSymbol`; `<Amount>` and `<Balance>`; types `Flow` and `AccountType`; the style
+      preview uses them. Page tests compare with the formatter's own output (`asShown`), so
+      they pass in any browser language.
 - [ ] **Accounts list (first screen):** paged table of the user's accounts with their current
       balance (`GET /accounts?active=true&includeProjected=false`): name, type, bank,
       currency, balance in its own currency. Filters `name` and status (open by default),

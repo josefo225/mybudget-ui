@@ -1,7 +1,6 @@
 /*
  * How money is shown. The color helps, but the text always carries the meaning too: a sign
- * (+ / −) or a word ("owed"), never color alone. The Money formatting feature adds the
- * component that uses these classes.
+ * (+ / −) or a word ("owed"), never color alone. Used by src/money/Amount and Balance.
  */
 .amount {
   font-variant-numeric: tabular-nums;

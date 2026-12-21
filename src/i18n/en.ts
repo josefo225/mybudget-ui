@@ -22,6 +22,8 @@ export const en = {
   'welcome.submit': 'Save and start',
   'welcome.saving': 'Saving…',
 
+  'money.owed': 'owed',
+
   'placeholder.text': 'This page comes with the next features.',
 
   'dialog.cancel': 'Cancel',

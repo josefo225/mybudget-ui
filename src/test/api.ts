@@ -41,3 +41,11 @@ export const baseCurrencySetting = { name: 'baseCurrency', value: 'CRC', descrip
 export function mockBaseCurrencySet() {
   return mockApi((url) => (url.pathname.endsWith('/configuration') ? [baseCurrencySetting] : {}))
 }
+
+/**
+ * Text as Testing Library reads it from the page: spaces collapsed (e.g. the no-break space some
+ * languages group digits with becomes a plain space). Use it for a getByText built from a formatter.
+ */
+export function asShown(text: string): string {
+  return text.replace(/\s+/g, ' ').trim()
+}

@@ -3,14 +3,17 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { formatFlowAmount } from '../money/format.ts'
 import { routes } from '../routes.tsx'
-import { mockBaseCurrencySet } from '../test/api.ts'
+import { asShown, mockBaseCurrencySet } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
 
 async function renderPreview() {
   await logInAs()
   render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/'] })} />)
 }
+
+const CRC = { code: 'CRC', name: 'Costa Rican colón', symbol: '₡' }
 
 beforeEach(() => {
   // The pages need a base currency (requireBaseCurrency).
@@ -22,8 +25,12 @@ describe('StylePreviewPage', () => {
     await renderPreview()
     expect(await screen.findByRole('heading', { level: 1, name: 'mybudget' })).toBeInTheDocument()
     const transactions = screen.getAllByRole('table')[1]
-    expect(within(transactions).getByText('−₡2,500.50')).toBeInTheDocument()
-    expect(within(transactions).getByText('+₡850,000.00')).toBeInTheDocument()
+    expect(
+      within(transactions).getByText(asShown(formatFlowAmount('2500.50', 'OUTFLOW', CRC))),
+    ).toBeInTheDocument()
+    expect(
+      within(transactions).getByText(asShown(formatFlowAmount('850000.00', 'INFLOW', CRC))),
+    ).toBeInTheDocument()
     expect(screen.getByText('owed')).toBeInTheDocument()
   })
 
