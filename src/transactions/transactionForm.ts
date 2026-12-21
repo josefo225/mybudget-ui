@@ -3,15 +3,16 @@ import type { Transaction } from './types.ts'
 
 /**
  * A transaction form's values as the API reads them (the fields create and edit share). Money
- * stays a string, as typed, without the thousands separators the inputs show. A field the form doesn't show is left out: the exchange rate in the
- * base currency (the backend uses 1).
+ * stays a string, as typed, without the thousands separators the inputs show. A field the form
+ * doesn't show is left out: the exchange rate in the base currency (the backend uses 1). A blank
+ * description is sent as the chosen category's own name (`categoryName`).
  */
 export function transactionFields(form: FormData) {
   const text = (name: string) => String(form.get(name) ?? '')
   const categoryId = text('categoryId')
   return {
     date: text('date'),
-    description: text('description'),
+    description: text('description').trim() === '' ? text('categoryName') : text('description'),
     type: text('type'),
     amount: plainDecimal(text('amount')),
     exchangeRate: plainDecimal(text('exchangeRate')) || undefined,

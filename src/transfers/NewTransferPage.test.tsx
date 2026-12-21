@@ -181,6 +181,25 @@ describe('new transfer page', () => {
     expect(within(to).getByRole('option', { name: 'Visa (USD)' })).toBeDisabled()
   })
 
+  it('starts the next new transfer on the last date saved', async () => {
+    mockBackend()
+    const user = userEvent.setup()
+    const router = await renderAt('/transfers/new?fromAccountId=1')
+
+    const date = await screen.findByLabelText('Date')
+    expect(date).toHaveValue(todayIso())
+    await user.clear(date)
+    await user.type(date, '2026-11-05')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'To' }), '3')
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Cash')
+    await user.type(screen.getByRole('textbox', { name: 'Amount (CRC)' }), '10')
+    await user.click(screen.getByRole('button', { name: 'Save transfer' }))
+    expect(await screen.findByText('Transfer created.')).toBeInTheDocument()
+
+    await router.navigate('/transfers/new')
+    await vi.waitFor(() => expect(screen.getByLabelText('Date')).toHaveValue('2026-11-05'))
+  })
+
   it('returns to the list it was opened from', async () => {
     mockBackend()
     const user = userEvent.setup()

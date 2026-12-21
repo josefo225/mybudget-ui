@@ -4,7 +4,7 @@ import { runAction } from '../api/runAction.ts'
 import { returnWith } from '../components/backTo.ts'
 import type { Currency } from '../currencies/types.ts'
 import type { Transaction } from '../transactions/types.ts'
-import { transferAmounts } from './transferForm.ts'
+import { transferEdits } from './transferForm.ts'
 import type { Transfer } from './types.ts'
 
 /**
@@ -33,7 +33,7 @@ export async function transferAction({ params, request }: ActionFunctionArgs) {
     case 'edit':
       return runAction(() =>
         api.put<Transfer>(path, {
-          ...transferAmounts(form),
+          ...transferEdits(form),
           fromVersion: Number(text('fromVersion')),
           toVersion: Number(text('toVersion')),
         }),

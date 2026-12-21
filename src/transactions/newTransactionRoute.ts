@@ -9,13 +9,13 @@ import type { CategoryNode } from '../categories/types.ts'
 import { baseCurrencyCode } from '../configuration/requireBaseCurrency.ts'
 import { amountDecimals } from '../configuration/settings.ts'
 import type { Setting } from '../configuration/types.ts'
-import { todayIso } from '../money/format.ts'
+import { rememberDate, startDate } from './lastDate.ts'
 import { transactionFields } from './transactionForm.ts'
 import type { Transaction } from './types.ts'
 
 /**
  * The new transaction page: the open accounts and categories to choose from, the base currency
- * (another currency needs an exchange rate), the account the link chose and today's date. From
+ * (another currency needs an exchange rate), the account the link chose and the date to start on (the last one saved in this tab, or today). From
  * one account's transactions (`/accounts/:id/transactions/new`) the account is fixed instead:
  * only that one is loaded, and the form shows it without a choice.
  */
@@ -38,7 +38,7 @@ export async function newTransactionLoader({ params, request }: LoaderFunctionAr
     baseCurrency: baseCurrencyCode(settings),
     amountDecimals: amountDecimals(settings),
     accountId: account?.id ?? null,
-    today: todayIso(),
+    today: startDate(),
   }
 }
 
@@ -56,7 +56,9 @@ export async function newTransactionAction({ request }: ActionFunctionArgs) {
       { idempotencyKey: text('idempotencyKey') },
     ),
   )
-  return result.status === 'saved'
-    ? redirect(returnWith(text('returnTo'), 'created', '/transactions'))
-    : result
+  if (result.status !== 'saved') {
+    return result
+  }
+  rememberDate(text('date'))
+  return redirect(returnWith(text('returnTo'), 'created', '/transactions'))
 }

@@ -132,12 +132,15 @@ function mockBackend(start: Transfer, change?: Change) {
     if (/\/transfers\/(11|12)$/.test(pathname)) {
       if (request.method === 'DELETE') return new Response(null, { status: 204 })
       if (request.method === 'PUT') {
-        const { fromAmount, toAmount } = request.body as { fromAmount: string; toAmount: string }
-        current = {
-          ...current,
-          from: { ...current.from, amount: fromAmount, version: current.from.version + 1 },
-          to: { ...current.to, amount: toAmount, version: current.to.version + 1 },
-        }
+        const { date, description, fromAmount, toAmount } = request.body as Record<string, string>
+        const renew = (transaction: Transaction, amount: string) => ({
+          ...transaction,
+          date,
+          description,
+          amount,
+          version: transaction.version + 1,
+        })
+        current = { ...current, from: renew(current.from, fromAmount), to: renew(current.to, toAmount) }
       }
       return current
     }
@@ -210,6 +213,8 @@ describe('transfer page', () => {
 
     expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
     expect(sent(requests, 'PUT')[0].body).toEqual({
+      date: '2026-12-20',
+      description: 'Card payment',
       fromAmount: '163535.1300',
       toAmount: '321',
       fromVersion: 0,
@@ -233,6 +238,8 @@ describe('transfer page', () => {
 
     await vi.waitFor(() => expect(sent(requests, 'PUT')).toHaveLength(1))
     expect(sent(requests, 'PUT')[0].body).toEqual({
+      date: '2026-12-20',
+      description: 'Card payment',
       fromAmount: '60000',
       toAmount: '60000',
       fromVersion: 0,
@@ -263,11 +270,43 @@ describe('transfer page', () => {
 
     await vi.waitFor(() => expect(sent(requests, 'PUT')).toHaveLength(1))
     expect(sent(requests, 'PUT')[0].body).toEqual({
+      date: '2026-12-20',
+      description: 'Card payment',
       fromAmount: '100.0000',
       toAmount: '1800',
       fromVersion: 0,
       toVersion: 0,
     })
+  })
+
+  it('changes the date and description of both sides', async () => {
+    const requests = mockBackend(toVisa)
+    const user = userEvent.setup()
+    await renderAt('/transfers/11')
+
+    const date = await screen.findByLabelText('Date')
+    expect(date).toHaveValue('2026-12-20')
+    const description = screen.getByRole('textbox', { name: 'Description' })
+    expect(description).toHaveValue('Card payment')
+    await user.clear(date)
+    await user.type(date, '2026-12-18')
+    await user.clear(description)
+    await user.type(description, 'Visa payment')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
+    expect(sent(requests, 'PUT')[0].body).toEqual({
+      date: '2026-12-18',
+      description: 'Visa payment',
+      fromAmount: '163535.1300',
+      toAmount: '320.5000',
+      fromVersion: 0,
+      toVersion: 0,
+    })
+    // The page shows the transfer as saved: the new name and date, nothing more to save.
+    expect(await screen.findByRole('heading', { level: 1, name: 'Visa payment' })).toBeInTheDocument()
+    expect(screen.getByText('18/12/26')).toBeInTheDocument()
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled())
   })
 
   it('says when the transfer was changed elsewhere', async () => {

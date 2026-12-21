@@ -65,18 +65,15 @@ describe('sharesSymbol', () => {
 })
 
 describe('formatDate', () => {
-  it('shows the same day, whatever the time zone', () => {
-    expect(formatDate('2026-12-20', 'en-US')).toBe('Dec 20, 2026')
-    expect(formatDate('2026-01-01', 'en-US')).toBe('Jan 1, 2026')
-    expect(formatDate('2026-12-31', 'en-US')).toBe('Dec 31, 2026')
-  })
-
-  it("follows the user's language", () => {
-    expect(formatDate('2026-12-20', 'es-CR')).toMatch(/^20 dic 2026$|^20 dic\. 2026$/)
+  it('shows the same day as dd/mm/yy, whatever the time zone', () => {
+    expect(formatDate('2026-12-20')).toBe('20/12/26')
+    expect(formatDate('2026-01-01')).toBe('01/01/26')
+    expect(formatDate('2026-12-31')).toBe('31/12/26')
+    expect(formatDate('1999-07-04')).toBe('04/07/99')
   })
 
   it('shows anything that is not a date as it came', () => {
-    expect(formatDate('20/12/2026', 'en-US')).toBe('20/12/2026')
+    expect(formatDate('20/12/2026')).toBe('20/12/2026')
   })
 })
 
