@@ -4,14 +4,15 @@ import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes.tsx'
-import { baseCurrencySetting, jsonResponse, mockApiRequests, type ApiRequest } from '../test/api.ts'
+import {
+  baseCurrencySetting,
+  currencies,
+  emptyPage,
+  jsonResponse,
+  mockApiRequests,
+  type ApiRequest,
+} from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
-
-const currencies = [
-  { code: 'CRC', name: 'Costa Rican colón', symbol: '₡' },
-  { code: 'MXN', name: 'Mexican peso', symbol: '$' },
-  { code: 'USD', name: 'US dollar', symbol: '$' },
-]
 
 type Backend = {
   /** The stored settings; the base currency is added when it is saved. */
@@ -32,6 +33,7 @@ function mockBackend({ settings = [], saveAnswer }: Backend = {}) {
       return jsonResponse(201, stored[0])
     }
     if (path.endsWith('/configuration')) return stored
+    if (path.endsWith('/accounts')) return emptyPage
     return {}
   })
 }
@@ -81,7 +83,7 @@ describe('base currency (finish signup)', () => {
     await user.click(screen.getByRole('button', { name: 'Save and start' }))
 
     expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument()
-    expect(currentPath(router)).toBe('/')
+    expect(currentPath(router)).toBe('/accounts')
     const save = requests.find((request) => request.method === 'POST')
     expect(save?.url.pathname).toBe('/api/v1/configuration')
     expect(save?.body).toEqual({ name: 'baseCurrency', value: 'CRC' })
@@ -103,7 +105,7 @@ describe('base currency (finish signup)', () => {
 
     const router = await renderAt('/welcome')
 
-    await vi.waitFor(() => expect(currentPath(router)).toBe('/'))
+    await vi.waitFor(() => expect(currentPath(router)).toBe('/accounts'))
   })
 
   it('goes home when the base currency was already set elsewhere', async () => {
@@ -120,7 +122,7 @@ describe('base currency (finish signup)', () => {
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Base currency' }), 'USD')
     await user.click(screen.getByRole('button', { name: 'Save and start' }))
 
-    await vi.waitFor(() => expect(currentPath(router)).toBe('/'))
+    await vi.waitFor(() => expect(currentPath(router)).toBe('/accounts'))
   })
 
   it('shows a refused save in the form, with its error id and the field error', async () => {

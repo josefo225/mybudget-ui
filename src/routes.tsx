@@ -1,4 +1,6 @@
-import type { RouteObject } from 'react-router'
+import { redirect, type RouteObject } from 'react-router'
+import { accountsLoader } from './accounts/accountsLoader.ts'
+import { AccountsPage } from './accounts/AccountsPage.tsx'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { BaseCurrencyPage } from './configuration/BaseCurrencyPage.tsx'
 import { requireBaseCurrency } from './configuration/requireBaseCurrency.ts'
@@ -8,7 +10,6 @@ import { ErrorPage } from './layout/ErrorPage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
 import { SectionPlaceholderPage } from './layout/SectionPlaceholderPage.tsx'
 import { t } from './i18n/t.ts'
-import { StylePreviewPage } from './layout/StylePreviewPage.tsx'
 
 const loading = <p>{t('app.loading')}</p>
 
@@ -33,10 +34,10 @@ export const routes: RouteObject[] = [
         // Every page below needs the base currency.
         middleware: [requireBaseCurrency],
         children: [
-          // TEMPORARY: the style preview until the *Accounts list* feature takes "/" (see FEATURES.md).
-          { index: true, element: <StylePreviewPage /> },
+          // The first screen: the accounts and their balances.
+          { index: true, loader: () => redirect('/accounts') },
+          { path: 'accounts', loader: accountsLoader, element: <AccountsPage /> },
           // TEMPORARY: each section's own feature replaces its placeholder (see FEATURES.md).
-          { path: 'accounts', element: <SectionPlaceholderPage title={t('nav.accounts')} /> },
           { path: 'transactions', element: <SectionPlaceholderPage title={t('nav.transactions')} /> },
           { path: 'categories', element: <SectionPlaceholderPage title={t('nav.categories')} /> },
           { path: 'settings', element: <SectionPlaceholderPage title={t('nav.settings')} /> },

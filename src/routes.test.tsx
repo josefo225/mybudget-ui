@@ -34,7 +34,7 @@ describe('routes: login and logout', () => {
 
     renderAt('/')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'mybudget' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Accounts' })).toBeInTheDocument()
     expect(screen.getByRole('banner')).toHaveTextContent('Ana Budget')
     expect(screen.getByRole('button', { name: 'Log out' })).toBeEnabled()
   })
