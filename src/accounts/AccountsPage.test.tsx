@@ -158,10 +158,13 @@ describe('accounts list', () => {
     const router = await renderAt('/accounts')
     const user = userEvent.setup()
 
-    await user.selectOptions(await screen.findByRole('combobox', { name: 'Status' }), 'false')
+    const status = await screen.findByRole('combobox', { name: 'Status' })
+    await user.selectOptions(status, 'false')
     await vi.waitFor(() => expect(router.state.location.search).toContain('active=false'))
+    // The new URL redraws the filters: use the new form.
+    await vi.waitFor(() => expect(screen.getByRole('combobox', { name: 'Status' })).not.toBe(status))
 
-    await user.click(await screen.findByRole('checkbox', { name: 'Include planned transactions' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Include planned transactions' }))
     await vi.waitFor(() => expect(router.state.location.search).toContain('includeProjected=true'))
     await vi.waitFor(() => expect(lastAccountQuery(requests)).toBe('active=false&includeProjected=true'))
   })
@@ -184,7 +187,9 @@ describe('accounts list', () => {
 
     await user.click(await screen.findByRole('link', { name: 'Type' }))
     await vi.waitFor(() => expect(router.state.location.search).toBe('?sort=accountType%2Casc'))
-    expect(screen.getByRole('columnheader', { name: /Type/ })).toHaveAttribute('aria-sort', 'ascending')
+    await vi.waitFor(() =>
+      expect(screen.getByRole('columnheader', { name: /Type/ })).toHaveAttribute('aria-sort', 'ascending'),
+    )
 
     await user.click(screen.getByRole('link', { name: /Type/ }))
     await vi.waitFor(() => expect(router.state.location.search).toBe('?sort=accountType%2Cdesc'))
