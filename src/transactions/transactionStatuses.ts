@@ -22,3 +22,15 @@ export const STATUS_TONES: Record<TransactionStatus, 'success' | 'neutral' | 'wa
   PENDING: 'neutral',
   RECONCILED: 'success',
 }
+
+/**
+ * The one change each status offers, in the owner's flow: planned → pending → reconciled, and
+ * reconciled back to pending (to edit it). The API allows others; the UI offers only these.
+ */
+export const NEXT_STATUS: Partial<
+  Record<TransactionStatus, { status: TransactionStatus; label: MessageKey }>
+> = {
+  PROJECTED: { status: 'PENDING', label: 'transaction.next.PROJECTED' },
+  PENDING: { status: 'RECONCILED', label: 'transaction.next.PENDING' },
+  RECONCILED: { status: 'PENDING', label: 'transaction.next.RECONCILED' },
+}

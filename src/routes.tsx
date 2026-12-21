@@ -20,6 +20,10 @@ import { ErrorPage } from './layout/ErrorPage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
 import { SectionPlaceholderPage } from './layout/SectionPlaceholderPage.tsx'
 import { t } from './i18n/t.ts'
+import { newTransferAction, newTransferLoader } from './transfers/newTransferRoute.ts'
+import { NewTransferPage } from './transfers/NewTransferPage.tsx'
+import { transferAction, transferLoader } from './transfers/transferRoute.ts'
+import { TransferPage } from './transfers/TransferPage.tsx'
 import { accountTransactionsLoader } from './transactions/accountTransactionsLoader.ts'
 import { AccountTransactionsPage } from './transactions/AccountTransactionsPage.tsx'
 import { newTransactionAction, newTransactionLoader } from './transactions/newTransactionRoute.ts'
@@ -99,6 +103,18 @@ export const routes: RouteObject[] = [
             loader: transactionLoader,
             action: transactionAction,
             element: <TransactionPage />,
+          },
+          {
+            path: 'transfers/new',
+            loader: newTransferLoader,
+            action: newTransferAction,
+            element: <NewTransferPage />,
+          },
+          {
+            path: 'transfers/:id',
+            loader: transferLoader,
+            action: transferAction,
+            element: <TransferPage />,
           },
           // TEMPORARY: each section's own feature replaces its placeholder (see FEATURES.md).
           { path: 'settings', element: <SectionPlaceholderPage title={t('nav.settings')} /> },

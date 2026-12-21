@@ -9,6 +9,7 @@ import { Pagination } from '../components/Pagination.tsx'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
 import type { accountTransactionsLoader } from './accountTransactionsLoader.ts'
+import { ListMessages } from './ListMessages.tsx'
 import { TransactionFilters } from './TransactionFilters.tsx'
 import { TransactionTable } from './TransactionTable.tsx'
 
@@ -53,24 +54,28 @@ export function AccountTransactionsPage() {
           </span>
         </h1>
         {account.active && (
-          <Link
-            to={`/accounts/${account.id}/transactions/new`}
-            state={backState(location)}
-            className={page.actionLink}
-          >
-            <Icon name="plus" />
-            {t('transactions.new')}
-          </Link>
+          <>
+            <Link
+              to={`/accounts/${account.id}/transactions/new`}
+              state={backState(location)}
+              className={page.actionLink}
+            >
+              <Icon name="plus" />
+              {t('transactions.new')}
+            </Link>
+            <Link
+              to={`/transfers/new?fromAccountId=${account.id}`}
+              state={backState(location)}
+              className={page.linkButton}
+            >
+              <Icon name="transfer" size={20} />
+              {t('transfers.new')}
+            </Link>
+          </>
         )}
       </div>
-      {/* After creating a transaction (see newTransactionAction). */}
-      {searchParams.has('created') && (
-        <output className={page.saved}>{t('transaction.createdMessage')}</output>
-      )}
-      {/* After deleting a transaction (see transactionAction). */}
-      {searchParams.has('deleted') && (
-        <output className={page.saved}>{t('transaction.deletedMessage')}</output>
-      )}
+      {/* After saving or deleting returned here (see the actions). */}
+      <ListMessages />
       {/* A new URL (search, clear) resets the form to its values. */}
       <TransactionFilters
         key={searchParams.toString()}

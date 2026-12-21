@@ -136,6 +136,7 @@ describe('transactions list', () => {
       'href',
       '/transactions/new?accountId=2',
     )
+    expect(screen.getByRole('link', { name: 'New transfer' })).toHaveAttribute('href', '/transfers/new')
   })
 
   it('shows each transaction with its date, account, category, status and signed amount', async () => {
@@ -169,6 +170,7 @@ describe('transactions list', () => {
 
     const row = (await screen.findAllByRole('row'))[3]
     expect(within(row).getByText('Transfer in')).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: 'Card payment' })).toHaveAttribute('href', '/transfers/3')
     expect(within(row).getByText('Planned')).toBeInTheDocument()
     expect(
       within(row).getByText(asShown(formatFlowAmount('100.00', 'INFLOW', USD, { withCode: true }))),

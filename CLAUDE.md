@@ -37,13 +37,16 @@ copy it with its tests and adapt it, instead of writing it again.
    (balances, totals, conversions, budget progress) is the backend's. If a screen needs a
    computed value, the backend provides it. Formatting for display is not calculating. Any
    exception needs the owner's approval.
-   **Approved exception (the only one):** in forms with an exchange rate, an "Amount in {base}"
+   **Approved exceptions (the only ones):** in forms with an exchange rate, an "Amount in {base}"
    field next to the rate fills in while typing: rate → base amount (amount × rate) and base
    amount → rate (base ÷ amount). It is input help only: the base amount is never sent (only
    the rate), the backend calculates the real one and the page shows it after saving. The math
    is exact on the strings (`src/money/decimal.ts`, BigInt, half-up to 6 rate decimals and
-   `amountDecimals` amount decimals), never JS numbers. Reuse it for the transfers' `baseRate`;
-   nothing else.
+   `amountDecimals` amount decimals), never JS numbers.
+   **Also approved:** in the transfer forms with two currencies, the exchange rate between the
+   amounts is shown while typing, both ways (to ÷ from and from ÷ to, 6 decimals, the same
+   `decimal.ts`). Display only: it is never sent; the backend calculates the transfer's
+   `rate`. Nothing else.
 4. **Work by features.** All work is organized as features listed in [FEATURES.md](FEATURES.md).
    - Work on **one feature at a time**.
    - If a new feature is discovered during a session, add it to `FEATURES.md` (Phase 2,
