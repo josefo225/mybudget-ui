@@ -1,19 +1,26 @@
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
-import amount from '../components/Amount.module.css'
 import { Badge } from '../components/Badge.tsx'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { Icon } from '../components/Icon.tsx'
 import list from '../components/ListPage.module.css'
 import page from '../components/Page.module.css'
+import { Amount } from '../money/Amount.tsx'
+import { Balance } from '../money/Balance.tsx'
+import { formatDate } from '../money/format.ts'
 import { pageTitle } from './pageTitle.ts'
 import styles from './StylePreviewPage.module.css'
+
+// Sample currencies, as GET /currencies lists them.
+const CRC = { code: 'CRC', name: 'Costa Rican colón', symbol: '₡' }
+const MXN = { code: 'MXN', name: 'Mexican peso', symbol: '$' }
+const USD = { code: 'USD', name: 'US dollar', symbol: '$' }
 
 /*
  * TEMPORARY: a preview of the app's look (colors, buttons, fields, tables, badges, dialogs) to
  * check the *Visual style* feature in both themes and at phone width. The accounts list
- * replaces it at "/" (feature *Accounts list*). The data is fixed sample text, not real
- * amounts: nothing is calculated or formatted here.
+ * replaces it at "/" (feature *Accounts list*). The data is fixed sample strings as the API
+ * sends them, shown through the real formatters: nothing is calculated here.
  */
 export function StylePreviewPage() {
   return (
@@ -55,7 +62,7 @@ export function StylePreviewPage() {
                   <Badge tone="success">Open</Badge>
                 </td>
                 <td className={list.numeric}>
-                  <span className={amount.amount}>₡1,250,000.00</span>
+                  <Balance balance="1250000.00" currency={CRC} accountType="BANK" />
                 </td>
               </tr>
               <tr>
@@ -66,8 +73,7 @@ export function StylePreviewPage() {
                   <Badge tone="success">Open</Badge>
                 </td>
                 <td className={list.numeric}>
-                  <span className={`${amount.amount} ${amount.outflow}`}>−US$320.50</span>
-                  <span className={amount.note}>owed</span>
+                  <Balance balance="-320.50" currency={USD} accountType="CREDIT_CARD" withCode />
                 </td>
               </tr>
               <tr>
@@ -78,7 +84,7 @@ export function StylePreviewPage() {
                   <Badge tone="neutral">Closed</Badge>
                 </td>
                 <td className={list.numeric}>
-                  <span className={amount.amount}>MX$1,500.00</span>
+                  <Balance balance="1500.00" currency={MXN} accountType="CASH" withCode />
                 </td>
               </tr>
             </tbody>
@@ -105,7 +111,7 @@ export function StylePreviewPage() {
             </thead>
             <tbody>
               <tr>
-                <td>Dec 20, 2026</td>
+                <td>{formatDate('2026-12-20')}</td>
                 <td>
                   <Icon name="outflow" /> Lunch
                 </td>
@@ -114,11 +120,11 @@ export function StylePreviewPage() {
                   <Badge tone="warning">Pending</Badge>
                 </td>
                 <td className={list.numeric}>
-                  <span className={`${amount.amount} ${amount.outflow}`}>−₡2,500.50</span>
+                  <Amount amount="2500.50" currency={CRC} flow="OUTFLOW" />
                 </td>
               </tr>
               <tr>
-                <td>Dec 15, 2026</td>
+                <td>{formatDate('2026-12-15')}</td>
                 <td>
                   <Icon name="inflow" /> Salary
                 </td>
@@ -127,11 +133,11 @@ export function StylePreviewPage() {
                   <Badge tone="success">Reconciled</Badge>
                 </td>
                 <td className={list.numeric}>
-                  <span className={`${amount.amount} ${amount.inflow}`}>+₡850,000.00</span>
+                  <Amount amount="850000.00" currency={CRC} flow="INFLOW" />
                 </td>
               </tr>
               <tr>
-                <td>Dec 31, 2026</td>
+                <td>{formatDate('2026-12-31')}</td>
                 <td>
                   <Icon name="transfer" /> Card payment
                 </td>
@@ -140,18 +146,18 @@ export function StylePreviewPage() {
                   <Badge tone="info">Planned</Badge>
                 </td>
                 <td className={list.numeric}>
-                  <span className={amount.amount}>₡150,000.00</span>
+                  <Amount amount="150000.00" currency={CRC} />
                 </td>
               </tr>
               <tr>
-                <td>Jan 1, 2026</td>
+                <td>{formatDate('2026-01-01')}</td>
                 <td>Initial balance</td>
                 <td>—</td>
                 <td>
                   <Badge tone="neutral">Initial</Badge>
                 </td>
                 <td className={list.numeric}>
-                  <span className={`${amount.amount} ${amount.inflow}`}>+₡400,000.00</span>
+                  <Amount amount="400000.00" currency={CRC} flow="INFLOW" />
                 </td>
               </tr>
             </tbody>
