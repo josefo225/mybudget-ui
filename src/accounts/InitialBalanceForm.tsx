@@ -5,11 +5,9 @@ import { FieldError } from '../components/FieldError.tsx'
 import { Icon } from '../components/Icon.tsx'
 import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
+import { AmountFields } from '../money/AmountFields.tsx'
 import type { accountAction } from './accountRoute.ts'
 import type { Account } from './types.ts'
-
-/** A plain decimal with a point, as the API reads amounts and rates ("1500.50"). */
-const DECIMAL = '[0-9]+([.][0-9]+)?'
 
 type InitialBalanceFormProps = {
   /** Shared with the section, which shows the confirmation once this form is gone. */
@@ -18,6 +16,8 @@ type InitialBalanceFormProps = {
   baseCurrency: string | null
   /** The date field's default, `YYYY-MM-DD`. */
   today: string
+  /** The decimals of a calculated base amount: the user's `amountDecimals` setting. */
+  baseDecimals: number
 }
 
 /**
@@ -25,7 +25,13 @@ type InitialBalanceFormProps = {
  * account is an inflow; a debt (a credit card's, by default) is an outflow. The exchange rate is
  * asked only when the account isn't in the base currency.
  */
-export function InitialBalanceForm({ fetcherKey, account, baseCurrency, today }: InitialBalanceFormProps) {
+export function InitialBalanceForm({
+  fetcherKey,
+  account,
+  baseCurrency,
+  today,
+  baseDecimals,
+}: InitialBalanceFormProps) {
   const fetcher = useFetcher<typeof accountAction>({ key: fetcherKey })
   // One key for this user action, made when the form appears and sent on every retry of it, so
   // a repeated submit never creates two initial balances (CLAUDE.md, API calls: idempotency).
@@ -40,12 +46,6 @@ export function InitialBalanceForm({ fetcherKey, account, baseCurrency, today }:
     descriptionError: useId(),
     type: useId(),
     typeError: useId(),
-    amount: useId(),
-    amountHint: useId(),
-    amountError: useId(),
-    rate: useId(),
-    rateHint: useId(),
-    rateError: useId(),
   }
 
   return (
@@ -96,46 +96,12 @@ export function InitialBalanceForm({ fetcherKey, account, baseCurrency, today }:
           </select>
           <FieldError id={ids.typeError} error={errors.type} />
         </div>
-        <div className={page.field}>
-          <label htmlFor={ids.amount}>{t('initialBalance.amountIn', { code: account.currency.code })}</label>
-          <input
-            id={ids.amount}
-            name="amount"
-            type="text"
-            inputMode="decimal"
-            autoComplete="off"
-            required
-            pattern={DECIMAL}
-            aria-invalid={errors.amount ? true : undefined}
-            aria-describedby={errors.amount ? `${ids.amountHint} ${ids.amountError}` : ids.amountHint}
-          />
-          <p id={ids.amountHint} className={page.hint}>
-            {t('money.decimalHint')}
-          </p>
-          <FieldError id={ids.amountError} error={errors.amount} />
-        </div>
-        {needsRate && (
-          <div className={page.field}>
-            <label htmlFor={ids.rate}>
-              {t('initialBalance.rate', { from: account.currency.code, to: baseCurrency ?? '' })}
-            </label>
-            <input
-              id={ids.rate}
-              name="exchangeRate"
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              required
-              pattern={DECIMAL}
-              aria-invalid={errors.exchangeRate ? true : undefined}
-              aria-describedby={errors.exchangeRate ? `${ids.rateHint} ${ids.rateError}` : ids.rateHint}
-            />
-            <p id={ids.rateHint} className={page.hint}>
-              {t('initialBalance.rateHint', { from: account.currency.code, to: baseCurrency ?? '' })}
-            </p>
-            <FieldError id={ids.rateError} error={errors.exchangeRate} />
-          </div>
-        )}
+        <AmountFields
+          errors={errors}
+          currencyCode={account.currency.code}
+          rateTo={needsRate ? baseCurrency : null}
+          baseDecimals={baseDecimals}
+        />
         <div>
           <button type="submit" disabled={fetcher.state !== 'idle'}>
             <Icon name="save" />

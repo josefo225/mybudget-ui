@@ -143,7 +143,7 @@ describe('account page', () => {
     expect(within(details[4]).getByText('owed')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'See its transactions' })).toHaveAttribute(
       'href',
-      '/transactions?accountId=1',
+      '/accounts/1/transactions',
     )
   })
 
@@ -256,6 +256,8 @@ describe('account page', () => {
     expect(await screen.findByRole('combobox', { name: 'Kind' })).toHaveValue('OUTFLOW')
     await user.type(screen.getByRole('textbox', { name: 'Amount (USD)' }), '320.50')
     await user.type(screen.getByRole('textbox', { name: 'Exchange rate (USD to CRC)' }), '510.25')
+    // The help next to the rate: the amount in the base currency, never sent.
+    expect(screen.getByRole('textbox', { name: 'Amount in CRC' })).toHaveValue('163535.1250')
     await user.click(screen.getByRole('button', { name: 'Set initial balance' }))
     expect(await screen.findByText(/req-409/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Set initial balance' }))
@@ -278,6 +280,10 @@ describe('account page', () => {
       within(section).getByText(asShown(formatFlowAmount('500000.00', 'INFLOW', CRC))),
     ).toBeInTheDocument()
     expect(within(section).queryByRole('button')).not.toBeInTheDocument()
+    expect(within(section).getByRole('link', { name: 'Edit initial balance' })).toHaveAttribute(
+      'href',
+      '/transactions/11',
+    )
   })
 
   it('shows the field errors of the initial balance', async () => {

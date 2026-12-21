@@ -1,7 +1,9 @@
-import { Link, useLoaderData, useSearchParams } from 'react-router'
+import { Link, useLoaderData, useLocation, useSearchParams } from 'react-router'
+import { backState } from '../components/backTo.ts'
 import { Badge } from '../components/Badge.tsx'
 import { BackLink } from '../components/BackLink.tsx'
 import { Icon } from '../components/Icon.tsx'
+import listStyles from '../components/ListPage.module.css'
 import page from '../components/Page.module.css'
 import { currencyName } from '../currencies/currencyName.ts'
 import { t } from '../i18n/t.ts'
@@ -16,19 +18,31 @@ import { InitialBalanceSection } from './InitialBalanceSection.tsx'
 
 /** One account: details, edit, initial balance and, last, close / reopen. */
 export function AccountPage() {
-  const { account, initialBalance, baseCurrency, currencies, today } = useLoaderData<typeof accountLoader>()
+  const { account, initialBalance, baseCurrency, amountDecimals, currencies, today } =
+    useLoaderData<typeof accountLoader>()
   const [searchParams] = useSearchParams()
+  const location = useLocation()
   const withCode = sharesSymbol(account.currency, currencies)
 
   return (
     <>
       <title>{pageTitle(account.name, t('accounts.title'))}</title>
       <BackLink to="/accounts" label={t('accounts.back')} />
-      <h1>
-        {account.name}
-        {!account.active && ' '}
-        {!account.active && <span className={page.tag}>{t('account.closedTag')}</span>}
-      </h1>
+      <div className={listStyles.titleRow}>
+        <h1>
+          {account.name}
+          {!account.active && ' '}
+          {!account.active && <span className={page.tag}>{t('account.closedTag')}</span>}
+        </h1>
+        <Link
+          to={`/accounts/${account.id}/transactions`}
+          state={backState(location)}
+          className={page.linkButton}
+        >
+          <Icon name="transactions" size={20} />
+          {t('account.seeTransactions')}
+        </Link>
+      </div>
       {/* After creating the account (see newAccountAction). */}
       {searchParams.has('created') && (
         <output className={page.saved}>{t('account.createdMessage', { name: account.name })}</output>
@@ -64,12 +78,6 @@ export function AccountPage() {
           />
         </dd>
       </dl>
-      <p>
-        <Link to={`/transactions?accountId=${account.id}`} className={page.linkButton}>
-          <Icon name="transactions" size={20} />
-          {t('account.seeTransactions')}
-        </Link>
-      </p>
 
       <AccountEditForm account={account} />
 
@@ -77,6 +85,7 @@ export function AccountPage() {
         account={account}
         initialBalance={initialBalance}
         baseCurrency={baseCurrency}
+        baseDecimals={amountDecimals}
         today={today}
         withCode={withCode}
       />

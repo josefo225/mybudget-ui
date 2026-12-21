@@ -2,10 +2,10 @@ import type { MessageKey } from '../i18n/t.ts'
 import type { TransactionStatus } from './types.ts'
 
 /**
- * The statuses the transactions filter offers, in order. Not INITIAL: an initial balance is not
- * looked for among transactions (the account page shows it).
+ * The statuses a user can choose (filter, new transaction, status change), in order. Not INITIAL:
+ * an initial balance is set from its account page, and its status never changes.
  */
-export const FILTER_STATUSES: TransactionStatus[] = ['PROJECTED', 'PENDING', 'RECONCILED']
+export const CHOOSABLE_STATUSES: TransactionStatus[] = ['PROJECTED', 'PENDING', 'RECONCILED']
 
 /** The translation key of each status's name. */
 export const STATUS_LABELS: Record<TransactionStatus, MessageKey> = {

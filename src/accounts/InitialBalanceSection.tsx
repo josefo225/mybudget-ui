@@ -1,4 +1,5 @@
-import { useFetcher } from 'react-router'
+import { Link, useFetcher, useLocation } from 'react-router'
+import { backState } from '../components/backTo.ts'
 import { Icon } from '../components/Icon.tsx'
 import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
@@ -15,6 +16,8 @@ type InitialBalanceSectionProps = {
   initialBalance: Transaction | null
   /** The user's base currency code. */
   baseCurrency: string | null
+  /** The decimals of a calculated base amount: the user's `amountDecimals` setting. */
+  baseDecimals: number
   /** The date field's default, `YYYY-MM-DD`. */
   today: string
   /** Whether amounts need the currency code (a shared symbol). */
@@ -26,12 +29,14 @@ export function InitialBalanceSection({
   account,
   initialBalance,
   baseCurrency,
+  baseDecimals,
   today,
   withCode,
 }: InitialBalanceSectionProps) {
   // The form's result, read here too: the confirmation stays once the form is gone.
   const fetcherKey = `initial-balance-${account.id}`
   const fetcher = useFetcher<typeof accountAction>({ key: fetcherKey })
+  const location = useLocation()
 
   return (
     <section aria-labelledby="account-initial" className={page.card}>
@@ -56,6 +61,16 @@ export function InitialBalanceSection({
               />
             </dd>
           </dl>
+          <p>
+            <Link
+              to={`/transactions/${initialBalance.id}`}
+              state={backState(location)}
+              className={page.linkButton}
+            >
+              <Icon name="edit" size={20} />
+              {t('initialBalance.edit')}
+            </Link>
+          </p>
           {fetcher.data?.status === 'saved' && (
             <output className={page.saved}>{t('initialBalance.saved')}</output>
           )}
@@ -65,6 +80,7 @@ export function InitialBalanceSection({
           fetcherKey={fetcherKey}
           account={account}
           baseCurrency={baseCurrency}
+          baseDecimals={baseDecimals}
           today={today}
         />
       ) : (

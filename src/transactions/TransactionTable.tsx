@@ -1,3 +1,5 @@
+import { Link, useLocation } from 'react-router'
+import { backState } from '../components/backTo.ts'
 import { Badge } from '../components/Badge.tsx'
 import { Icon } from '../components/Icon.tsx'
 import listStyles from '../components/ListPage.module.css'
@@ -15,10 +17,18 @@ type TransactionTableProps = {
   currencies: Currency[]
   /** The page's heading, which names the table for screen readers. */
   title: string
+  /** Shows the account column (left out when every row is the same account). */
+  showAccount?: boolean
 }
 
 /** Transactions as the API sorts them (newest first), with sign, currency and status. */
-export function TransactionTable({ transactions, currencies, title }: TransactionTableProps) {
+export function TransactionTable({
+  transactions,
+  currencies,
+  title,
+  showAccount = true,
+}: TransactionTableProps) {
+  const location = useLocation()
   return (
     <div className={listStyles.tableScroll}>
       <table aria-label={title}>
@@ -26,7 +36,7 @@ export function TransactionTable({ transactions, currencies, title }: Transactio
           <tr>
             <th scope="col">{t('transactions.column.date')}</th>
             <th scope="col">{t('transactions.column.description')}</th>
-            <th scope="col">{t('transactions.column.account')}</th>
+            {showAccount && <th scope="col">{t('transactions.column.account')}</th>}
             <th scope="col">{t('transactions.column.category')}</th>
             <th scope="col">{t('transactions.column.status')}</th>
             <th scope="col" className={listStyles.numeric}>
@@ -41,7 +51,9 @@ export function TransactionTable({ transactions, currencies, title }: Transactio
                 <time dateTime={transaction.date}>{formatDate(transaction.date)}</time>
               </td>
               <td>
-                {transaction.description}
+                <Link to={`/transactions/${transaction.id}`} state={backState(location)}>
+                  {transaction.description}
+                </Link>
                 {/* One side of a transfer: not income or an expense. */}
                 {transaction.transferTransactionId !== null && (
                   <span className={styles.transfer}>
@@ -55,7 +67,7 @@ export function TransactionTable({ transactions, currencies, title }: Transactio
                   <span className={styles.reference}>{transaction.bankReference}</span>
                 )}
               </td>
-              <td>{transaction.account.name}</td>
+              {showAccount && <td>{transaction.account.name}</td>}
               <td>{transaction.category?.name ?? '—'}</td>
               <td>
                 <Badge tone={STATUS_TONES[transaction.status]}>{t(STATUS_LABELS[transaction.status])}</Badge>

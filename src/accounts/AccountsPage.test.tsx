@@ -96,6 +96,10 @@ describe('accounts list', () => {
 
     expect(await screen.findByRole('link', { name: 'New account' })).toHaveAttribute('href', '/accounts/new')
     expect(screen.getByRole('link', { name: 'Visa' })).toHaveAttribute('href', '/accounts/2')
+    expect(screen.getByRole('link', { name: 'See transactions of Visa' })).toHaveAttribute(
+      'href',
+      '/accounts/2/transactions',
+    )
     await user.click(screen.getByRole('link', { name: 'New account' }))
     expect(await screen.findByRole('link', { name: 'Back to accounts' })).toHaveAttribute(
       'href',
