@@ -24,6 +24,11 @@ export function hasBaseCurrency(settings: Setting[]): boolean {
   return settings.some((setting) => setting.name === 'baseCurrency')
 }
 
+/** The user's base currency code (e.g. "CRC"), or null if it isn't set yet. */
+export function baseCurrencyCode(settings: Setting[]): string | null {
+  return settings.find((setting) => setting.name === 'baseCurrency')?.value ?? null
+}
+
 /**
  * Middleware for every page but the welcome page: a user who hasn't chosen a base currency yet
  * (signup not finished) chooses it first. Runs before the pages' loaders, so none of them asks

@@ -40,7 +40,7 @@ export function BaseCurrencyPage() {
             </option>
             {currencies.map((currency) => (
               <option key={currency.code} value={currency.code}>
-                {t('welcome.option', {
+                {t('currency.option', {
                   name: currencyName(currency),
                   code: currency.code,
                   symbol: currency.symbol,

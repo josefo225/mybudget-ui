@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAmount, formatDate, formatFlowAmount, formatRate, sharesSymbol } from './format.ts'
+import { formatAmount, formatDate, formatFlowAmount, formatRate, sharesSymbol, todayIso } from './format.ts'
 
 const CRC = { code: 'CRC', name: 'Costa Rican colón', symbol: '₡' }
 const MXN = { code: 'MXN', name: 'Mexican peso', symbol: '$' }
@@ -77,5 +77,12 @@ describe('formatDate', () => {
 
   it('shows anything that is not a date as it came', () => {
     expect(formatDate('20/12/2026', 'en-US')).toBe('20/12/2026')
+  })
+})
+
+describe('todayIso', () => {
+  it('writes the local date as the API does, with two-digit month and day', () => {
+    expect(todayIso(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
+    expect(todayIso(new Date(2026, 11, 20, 0, 1))).toBe('2026-12-20')
   })
 })
