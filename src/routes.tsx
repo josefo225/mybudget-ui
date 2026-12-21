@@ -20,6 +20,8 @@ import { ErrorPage } from './layout/ErrorPage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
 import { SectionPlaceholderPage } from './layout/SectionPlaceholderPage.tsx'
 import { t } from './i18n/t.ts'
+import { transactionsLoader } from './transactions/transactionsLoader.ts'
+import { TransactionsPage } from './transactions/TransactionsPage.tsx'
 
 const loading = <p>{t('app.loading')}</p>
 
@@ -67,8 +69,8 @@ export const routes: RouteObject[] = [
             action: categoryAction,
             element: <CategoryPage />,
           },
+          { path: 'transactions', loader: transactionsLoader, element: <TransactionsPage /> },
           // TEMPORARY: each section's own feature replaces its placeholder (see FEATURES.md).
-          { path: 'transactions', element: <SectionPlaceholderPage title={t('nav.transactions')} /> },
           { path: 'settings', element: <SectionPlaceholderPage title={t('nav.settings')} /> },
           { path: '*', element: <NotFoundPage /> },
         ],

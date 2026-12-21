@@ -93,10 +93,11 @@ the backend: login and base currency, accounts, categories, transactions, transf
       (`PUT`, not under itself or a descendant), close (warning that its descendants close too)
       and reopen. Handles `category.nameTaken`, `category.maxDepth`, `category.parentCycle`,
       `category.parentInactive`.
-- [ ] **Transactions list:** paged (`GET /transactions`), newest first; filters account,
+- [x] **Transactions list:** paged (`GET /transactions`), newest first; filters account,
       category (with subcategories), uncategorized, type, status, date range, description;
       kept in the URL. Transfers shown as transfers (their two sides linked), statuses as
-      badges, amounts with sign and currency.
+      badges, amounts with sign and currency. Initial balances never show here: the API leaves
+      them out (only the account page asks for its own, with `includeInitial=true`).
 - [ ] **Create and edit transactions:** create (account, date, description, type, amount,
       exchange rate only when the account isn't in the base currency, open categories,
       status, bank fields) with an `Idempotency-Key` per action; edit from `GET /{id}` (exact

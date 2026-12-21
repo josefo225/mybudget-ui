@@ -20,7 +20,8 @@ export async function accountLoader({ params, request }: LoaderFunctionArgs) {
   const [account, initial, settings, currencies] = await Promise.all([
     api.get<Account>(`/accounts/${encodeURIComponent(id)}`, { query: { includeProjected: false }, signal }),
     api.get<Page<Transaction>>('/transactions', {
-      query: { accountId: id, status: 'INITIAL', size: 1 },
+      // The list leaves initial balances out unless asked, with the account.
+      query: { accountId: id, status: 'INITIAL', includeInitial: true, size: 1 },
       signal,
     }),
     api.get<Setting[]>('/configuration', { signal }),

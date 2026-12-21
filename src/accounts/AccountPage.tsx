@@ -1,6 +1,7 @@
-import { useLoaderData, useSearchParams } from 'react-router'
+import { Link, useLoaderData, useSearchParams } from 'react-router'
 import { Badge } from '../components/Badge.tsx'
 import { BackLink } from '../components/BackLink.tsx'
+import { Icon } from '../components/Icon.tsx'
 import page from '../components/Page.module.css'
 import { currencyName } from '../currencies/currencyName.ts'
 import { t } from '../i18n/t.ts'
@@ -63,6 +64,12 @@ export function AccountPage() {
           />
         </dd>
       </dl>
+      <p>
+        <Link to={`/transactions?accountId=${account.id}`} className={page.linkButton}>
+          <Icon name="transactions" size={20} />
+          {t('account.seeTransactions')}
+        </Link>
+      </p>
 
       <AccountEditForm account={account} />
 

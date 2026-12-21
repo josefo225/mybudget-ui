@@ -1,0 +1,21 @@
+/* The transactions table's own pieces; the shared ones are in components/ListPage.module.css. */
+
+.date {
+  white-space: nowrap;
+}
+
+.transfer {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.reference {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
