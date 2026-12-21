@@ -1,3 +1,4 @@
+import type { Setting } from '../configuration/types.ts'
 import { vi } from 'vitest'
 
 export function jsonResponse(status: number, body: unknown): Response {
@@ -40,7 +41,12 @@ export function mockApiRequests(answer: (request: ApiRequest) => unknown) {
 }
 
 /** The user's base currency as `GET /configuration` lists it. */
-export const baseCurrencySetting = { name: 'baseCurrency', value: 'CRC', description: null, version: 0 }
+export const baseCurrencySetting: Setting = {
+  name: 'baseCurrency',
+  value: 'CRC',
+  description: null,
+  version: 0,
+}
 
 /** The currencies as `GET /currencies` lists them (USD and MXN share "$"). */
 export const currencies = [

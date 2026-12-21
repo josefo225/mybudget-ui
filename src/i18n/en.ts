@@ -253,7 +253,24 @@ export const en = {
   'pagination.previous': 'Previous',
   'pagination.next': 'Next',
 
-  'placeholder.text': 'This page comes with the next features.',
+  'settings.title': 'Settings',
+  'settings.base.title': 'Base currency',
+  'settings.base.currency': 'Currency',
+  'settings.base.value': '{code} · {name}',
+  'settings.base.hint':
+    'Every amount is also recorded in this currency. It was chosen when you signed up and cannot be changed yet.',
+  'settings.amounts.title': 'Amounts',
+  'settings.amounts.label': 'Decimals in amounts',
+  'settings.amounts.hint':
+    'How many decimals amounts and balances are shown with. Only the display changes: what is stored keeps all its decimals.',
+  'settings.rates.title': 'Exchange rates',
+  'settings.rates.label': 'Decimals in rates',
+  'settings.rates.hint':
+    'How many decimals exchange rates are shown with. With few decimals a small rate looks like zero: 0.001950 with 2 decimals is 0.00.',
+  'settings.notSet': 'Not set: {value}, the default.',
+  'settings.description': 'Description',
+  'settings.submit': 'Save',
+  'settings.saved': 'Setting saved.',
 
   'dialog.cancel': 'Cancel',
 
