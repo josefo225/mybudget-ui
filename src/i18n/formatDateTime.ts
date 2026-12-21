@@ -1,7 +1,17 @@
-// The browser's language and time zone: the API's dates are UTC.
-const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+// The browser's time zone: the API's timestamps are UTC. The parts are put in the owner's order.
+const formatter = new Intl.DateTimeFormat('en-GB', {
+  day: '2-digit',
+  month: '2-digit',
+  year: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
 
-/** An API date (ISO, UTC) as the user reads it, in their own time zone. */
+/** An API timestamp (ISO, UTC) as the user reads it, in their own time zone: dd/mm/yy HH:mm. */
 export function formatDateTime(isoDate: string): string {
-  return formatter.format(new Date(isoDate))
+  const parts = Object.fromEntries(
+    formatter.formatToParts(new Date(isoDate)).map(({ type, value }) => [type, value]),
+  )
+  return `${parts.day}/${parts.month}/${parts.year} ${parts.hour}:${parts.minute}`
 }

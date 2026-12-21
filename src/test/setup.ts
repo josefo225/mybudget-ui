@@ -25,5 +25,7 @@ afterEach(async () => {
   cleanup()
   // Every test starts logged out (the user lives in memory, shared by the tests of a file).
   await userManager.removeUser()
+  // Every test starts without a last date saved (new forms start on today).
+  sessionStorage.clear()
   vi.restoreAllMocks()
 })

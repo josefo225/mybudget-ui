@@ -4,13 +4,13 @@ import { api } from '../api/api.ts'
 import type { Page } from '../api/types.ts'
 import { runAction } from '../api/runAction.ts'
 import { returnWith } from '../components/backTo.ts'
-import { todayIso } from '../money/format.ts'
+import { rememberDate, startDate } from '../transactions/lastDate.ts'
 import { transferAmounts } from './transferForm.ts'
 import type { Transfer } from './types.ts'
 
 /**
  * The new transfer page: the open accounts to choose from, the account the link chose as the
- * source and today's date.
+ * source and the date to start on (the last one saved in this tab, or today).
  */
 export async function newTransferLoader({ request }: LoaderFunctionArgs) {
   const { signal } = request
@@ -20,7 +20,7 @@ export async function newTransferLoader({ request }: LoaderFunctionArgs) {
   return {
     accounts: accounts.content,
     fromAccountId: from?.id ?? null,
-    today: todayIso(),
+    today: startDate(),
   }
 }
 
@@ -45,7 +45,9 @@ export async function newTransferAction({ request }: ActionFunctionArgs) {
       { idempotencyKey: text('idempotencyKey') },
     ),
   )
-  return result.status === 'saved'
-    ? redirect(returnWith(text('returnTo'), 'transferCreated', '/transactions'))
-    : result
+  if (result.status !== 'saved') {
+    return result
+  }
+  rememberDate(text('date'))
+  return redirect(returnWith(text('returnTo'), 'transferCreated', '/transactions'))
 }

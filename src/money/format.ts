@@ -54,19 +54,17 @@ export function sharesSymbol(currency: Currency, currencies: Currency[]): boolea
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$/
 
 /**
- * A date-only value from the API ("2026-12-20") as the user reads it ("Dec 20, 2026"). It has no
- * time zone: it is placed at midnight UTC and formatted in UTC, so the day never shifts with the
- * browser's time zone (as `new Date("2026-12-20")` read in local time would). Anything else is
- * shown as it came.
+ * A date-only value from the API ("2026-12-20") as the user reads it: dd/mm/yy ("20/12/26"), the
+ * owner's format in every browser. Rearranged from the string itself: it has no time zone, so it
+ * never goes through `new Date()` (the day could shift). Anything else is shown as it came.
  */
-export function formatDate(date: string, locale?: string): string {
+export function formatDate(date: string): string {
   const match = DATE.exec(date)
   if (!match) {
     return date
   }
   const [, year, month, day] = match
-  const utcMidnight = Date.UTC(Number(year), Number(month) - 1, Number(day))
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(utcMidnight)
+  return `${day}/${month}/${year.slice(2)}`
 }
 
 /** A plain decimal string ("1000.5000"), grouped for the locale, keeping all its decimals. */

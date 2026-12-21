@@ -152,9 +152,32 @@ the backend: login and base currency, accounts, categories, transactions, transf
 
 Done after Phase 1, in any order the owner chooses. Several need a backend feature first.
 
+- [x] **Transaction and transfer form improvements** (from using the app): in the transaction
+      form the category goes above the description and is searched by typing (the browser's
+      suggestion list); a blank description sends the category's name; new transactions and
+      transfers start on the last date saved in the browser tab. Every date shown as
+      dd/mm/yy (timestamps dd/mm/yy HH:mm). A transfer's date and description can be edited
+      (needs the backend's `PUT /transfers/{id}` to accept them, on both sides). Done:
+      `CategoryField` (a `datalist`; text that is no category is refused before sending; a
+      closed category already chosen still offered), `lastDate.ts` (`sessionStorage`, set
+      after a create), `formatDate` rearranges the string itself; the transfer's "Edit
+      transfer" section sends the date and description with the amounts (be-mybudget
+      *account groups*, which also brought `GET /accounts/groups` to the contract copy).
+- [ ] **Home page with grouped accounts:** the new page at `/` (the accounts list stays in the
+      menu): the accounts grouped by bank or by currency, chosen in the URL, with a total per
+      group. Needs a backend endpoint first: the groups with their accounts and totals (by
+      currency: in that currency; by bank: in the base currency, which rate is the backend's
+      decision; accounts without a bank in their own group).
 - [ ] **Generated API types:** generate the TypeScript types from the backend's OpenAPI
       (`npx openapi-typescript http://localhost:8082/v3/api-docs -o src/api/schema.d.ts`)
       instead of writing them by hand, as the backend suggests. The owner decides.
+- [ ] **Budgets** (needs the backend's budgets): several budgets with a period and a planned
+      amount per category; under / at / over per category for a chosen start date.
+- [ ] **Recurring transactions** (needs the backend's feature): rules that create planned
+      transactions; asking for the exchange rate when one is saved.
+- [ ] **Import bank files** (needs the backend's feature).
+
+
 - [ ] **Category depth limit from the backend:** the UI hides "Add subcategory" at level 4,
       hardcoded (TEMPORARY in `src/categories/tree.ts`): the real limit is a server setting the
       API doesn't expose (only `422 category.maxDepth` carries it). Needs a backend feature first
@@ -174,13 +197,8 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       picker (or the browser's language).
 - [ ] **Uncategorized inbox:** a view of the transactions that still need a category
       (`uncategorized=true`) to categorize them quickly.
-- [ ] **Reports:** totals across accounts, income and expenses by period or category (needs
-      the backend's *Reports*).
-- [ ] **Budgets** (needs the backend's budgets): several budgets with a period and a planned
-      amount per category; under / at / over per category for a chosen start date.
-- [ ] **Recurring transactions** (needs the backend's feature): rules that create planned
-      transactions; asking for the exchange rate when one is saved.
-- [ ] **Import bank files** (needs the backend's feature).
+
+
 - [ ] **Change the base currency** (needs the backend's feature).
 - [ ] **Mobile app (Capacitor):** needs gatekeeper's mobile login (system browser,
       private-scheme redirect) and its own client.

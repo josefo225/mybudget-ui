@@ -140,7 +140,9 @@ export const en = {
   'transaction.exchangeRate': 'Exchange rate',
   'transaction.baseAmount': 'In your base currency',
   'transaction.category': 'Category',
-  'transaction.noCategory': 'No category',
+  'transaction.categoryHint': 'Type to search, then pick one from the list. Leave it empty for no category.',
+  'transaction.categoryNotFound': 'Choose a category from the list.',
+  'transaction.descriptionHint': 'Leave it empty to use the name of the category.',
   'transaction.status': 'Status',
   'transaction.bankDetails': 'Bank details',
   'transaction.bankDate': 'Bank date',
@@ -188,9 +190,9 @@ export const en = {
   'transfer.deletedMessage': 'Transfer deleted.',
   'transfer.reconciledHint':
     'A side of this transfer is reconciled: it cannot be edited or deleted. Change that side back to Pending first.',
-  'transfer.edit.title': 'Edit amounts',
+  'transfer.edit.title': 'Edit transfer',
   'transfer.edit.hint':
-    'Only the amounts can change. To change the date, description or accounts, delete the transfer and create it again.',
+    'The date, description and amounts change on both sides. To change the accounts, delete the transfer and create it again.',
   'transfer.delete': 'Delete the transfer',
   'transfer.delete.title': 'Delete {description}?',
   'transfer.delete.text': 'Both sides are deleted for good, in {from} and in {to}: this cannot be undone.',

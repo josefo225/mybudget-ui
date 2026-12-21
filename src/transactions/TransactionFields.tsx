@@ -1,10 +1,11 @@
 import { useId } from 'react'
 import type { ApiFieldError } from '../api/ApiError.ts'
-import { pathLabel, type PlacedCategory } from '../categories/tree.ts'
+import type { PlacedCategory } from '../categories/tree.ts'
 import { FieldError } from '../components/FieldError.tsx'
 import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
 import { AmountFields } from '../money/AmountFields.tsx'
+import { CategoryField } from './CategoryField.tsx'
 import type { Transaction } from './types.ts'
 
 /** The id of a field's error message, from the field's own id. */
@@ -37,7 +38,10 @@ type TransactionFieldsProps = {
   categories: PlacedCategory[] | null
 }
 
-/** The fields a new and an edited transaction share: when, what, how much, category, bank details. */
+/**
+ * The fields a new and an edited transaction share: when, which category, what, how much, bank
+ * details. With categories, a blank description is sent as the category's name.
+ */
 export function TransactionFields({
   errors,
   initial,
@@ -49,17 +53,14 @@ export function TransactionFields({
   const ids = {
     date: useId(),
     description: useId(),
+    descriptionHint: useId(),
     type: useId(),
-    category: useId(),
     bankDate: useId(),
     bankReference: useId(),
     bankDescription: useId(),
   }
   const described = (id: string, field: string, hint?: string) =>
     [hint, errors[field] ? errorId(id) : undefined].filter(Boolean).join(' ') || undefined
-  const current = initial.category
-  // A category closed after it was chosen: still shown, so saving keeps it.
-  const keepsClosed = current && categories && !categories.some(({ node }) => node.id === current.id)
   const bankErrors = Boolean(errors.bankDate || errors.bankReference || errors.bankDescription)
   const hasBankValues = Boolean(initial.bankDate || initial.bankReference || initial.bankDescription)
 
@@ -78,18 +79,31 @@ export function TransactionFields({
         />
         <FieldError id={errorId(ids.date)} error={errors.date} />
       </div>
+      {categories && (
+        <CategoryField categories={categories} current={initial.category ?? null} error={errors.categoryId} />
+      )}
       <div className={page.field}>
         <label htmlFor={ids.description}>{t('transaction.description')}</label>
         <input
           id={ids.description}
           name="description"
           autoComplete="off"
-          required
+          // With a category it may stay blank: the category's name is sent instead.
+          required={categories === null}
           maxLength={255}
           defaultValue={initial.description}
           aria-invalid={errors.description ? true : undefined}
-          aria-describedby={described(ids.description, 'description')}
+          aria-describedby={described(
+            ids.description,
+            'description',
+            categories ? ids.descriptionHint : undefined,
+          )}
         />
+        {categories && (
+          <p id={ids.descriptionHint} className={page.hint}>
+            {t('transaction.descriptionHint')}
+          </p>
+        )}
         <FieldError id={errorId(ids.description)} error={errors.description} />
       </div>
       <div className={page.field}>
@@ -118,29 +132,6 @@ export function TransactionFields({
           baseAmount: initial.baseAmount,
         }}
       />
-      {categories && (
-        <div className={page.field}>
-          <label htmlFor={ids.category}>{t('transaction.category')}</label>
-          <select
-            id={ids.category}
-            name="categoryId"
-            defaultValue={current ? String(current.id) : ''}
-            aria-invalid={errors.categoryId ? true : undefined}
-            aria-describedby={described(ids.category, 'categoryId')}
-          >
-            <option value="">{t('transaction.noCategory')}</option>
-            {keepsClosed && (
-              <option value={current.id}>{t('transactions.filter.closed', { name: current.name })}</option>
-            )}
-            {categories.map(({ node, path }) => (
-              <option key={node.id} value={node.id}>
-                {pathLabel(path)}
-              </option>
-            ))}
-          </select>
-          <FieldError id={errorId(ids.category)} error={errors.categoryId} />
-        </div>
-      )}
       {/* Folded unless it holds something: most transactions have no bank details. */}
       <details open={hasBankValues || bankErrors}>
         <summary>{t('transaction.bankDetails')}</summary>

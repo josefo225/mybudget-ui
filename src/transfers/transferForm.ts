@@ -15,12 +15,23 @@ export function transferAmounts(form: FormData) {
   }
 }
 
-/** The amounts as a text key, to tell whether the form differs from the saved transfer. */
-export function amountsKey(amounts: ReturnType<typeof transferAmounts>): string {
-  return JSON.stringify([amounts.fromAmount, amounts.toAmount])
+/** An edited transfer's values as `PUT /transfers/{id}` reads them: date, description, amounts. */
+export function transferEdits(form: FormData) {
+  const text = (name: string) => String(form.get(name) ?? '')
+  return { date: text('date'), description: text('description'), ...transferAmounts(form) }
 }
 
-/** The saved transfer's key, as `amountsKey` gives it for an unchanged form. */
-export function savedAmountsKey(transfer: Transfer): string {
-  return amountsKey({ fromAmount: transfer.from.amount, toAmount: transfer.to.amount })
+/** The values as a text key, to tell whether the form differs from the saved transfer. */
+export function editKey(values: ReturnType<typeof transferEdits>): string {
+  return JSON.stringify([values.date, values.description, values.fromAmount, values.toAmount])
+}
+
+/** The saved transfer's key, as `editKey` gives it for an unchanged form. */
+export function savedEditKey({ from, to }: Transfer): string {
+  return editKey({
+    date: from.date,
+    description: from.description,
+    fromAmount: from.amount,
+    toAmount: to.amount,
+  })
 }

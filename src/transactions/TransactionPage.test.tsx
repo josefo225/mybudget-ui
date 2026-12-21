@@ -101,6 +101,12 @@ async function renderAt(path: string, backTo?: string) {
   return router
 }
 
+/** The suggestions of a searchable field (its datalist: not in the accessibility tree). */
+function suggestions(input: HTMLElement): string[] {
+  const list = document.getElementById(input.getAttribute('list') ?? '')
+  return Array.from(list?.querySelectorAll('option') ?? [], (option) => option.value)
+}
+
 const sent = (requests: ApiRequest[], method: string) =>
   requests.filter((request) => request.method === method)
 
@@ -174,8 +180,8 @@ describe('transaction page', () => {
     await renderAt('/transactions/7')
 
     const category = await screen.findByRole('combobox', { name: 'Category' })
-    expect(category).toHaveValue('7')
-    expect(within(category).getByRole('option', { name: 'Old (closed)' })).toBeInTheDocument()
+    expect(category).toHaveValue('Old (closed)')
+    expect(suggestions(category)).toContain('Old (closed)')
   })
 
   it('says when the transaction was changed elsewhere', async () => {

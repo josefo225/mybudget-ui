@@ -77,6 +77,12 @@ async function renderAt(path: string, backTo?: string) {
   return router
 }
 
+/** The suggestions of a searchable field (its datalist: not in the accessibility tree). */
+function suggestions(input: HTMLElement): string[] {
+  const list = document.getElementById(input.getAttribute('list') ?? '')
+  return Array.from(list?.querySelectorAll('option') ?? [], (option) => option.value)
+}
+
 const posts = (requests: ApiRequest[]) => requests.filter((request) => request.method === 'POST')
 
 describe('new transaction page', () => {
@@ -92,7 +98,7 @@ describe('new transaction page', () => {
     expect(screen.queryByRole('textbox', { name: /Exchange rate/ })).not.toBeInTheDocument()
     await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Lunch')
     await user.type(screen.getByRole('textbox', { name: 'Amount (CRC)' }), '2500.50')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Category' }), 'Food › Groceries')
+    await user.type(screen.getByRole('combobox', { name: 'Category' }), 'Food › Groceries')
     await user.click(screen.getByRole('button', { name: 'Save transaction' }))
 
     expect(await screen.findByText('Transaction created.')).toBeInTheDocument()
@@ -112,6 +118,64 @@ describe('new transaction page', () => {
       bankDescription: '',
     })
     expect(post.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
+  })
+
+  it('searches the category above the description, and sends its name for a blank description', async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    await renderAt('/transactions/new?accountId=1')
+
+    const category = await screen.findByRole('combobox', { name: 'Category' })
+    const description = screen.getByRole('textbox', { name: 'Description' })
+    // The category comes first in the form.
+    expect(category.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(description).not.toBeRequired()
+    await user.type(screen.getByRole('textbox', { name: 'Amount (CRC)' }), '2500')
+
+    // Text that is no category is refused before sending.
+    await user.type(category, 'groc')
+    expect(category).toBeInvalid()
+    await user.click(screen.getByRole('button', { name: 'Save transaction' }))
+    expect(posts(requests)).toHaveLength(0)
+
+    await user.clear(category)
+    await user.type(category, 'Food › Groceries')
+    expect(category).toBeValid()
+    await user.click(screen.getByRole('button', { name: 'Save transaction' }))
+
+    expect(await screen.findByText('Transaction created.')).toBeInTheDocument()
+    expect(posts(requests)[0].body).toMatchObject({ categoryId: 2, description: 'Groceries' })
+  })
+
+  it('sends no category when the field is left empty', async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    await renderAt('/transactions/new?accountId=1')
+
+    await user.type(await screen.findByRole('textbox', { name: 'Description' }), 'Lunch')
+    await user.type(screen.getByRole('textbox', { name: 'Amount (CRC)' }), '2500')
+    await user.click(screen.getByRole('button', { name: 'Save transaction' }))
+
+    await vi.waitFor(() => expect(posts(requests)).toHaveLength(1))
+    expect(posts(requests)[0].body).toMatchObject({ categoryId: null, description: 'Lunch' })
+  })
+
+  it('starts the next new transaction on the last date saved', async () => {
+    mockBackend()
+    const user = userEvent.setup()
+    const router = await renderAt('/transactions/new?accountId=1')
+
+    const date = await screen.findByLabelText('Date')
+    expect(date).toHaveValue(todayIso())
+    await user.clear(date)
+    await user.type(date, '2026-11-05')
+    await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Lunch')
+    await user.type(screen.getByRole('textbox', { name: 'Amount (CRC)' }), '2500')
+    await user.click(screen.getByRole('button', { name: 'Save transaction' }))
+    expect(await screen.findByText('Transaction created.')).toBeInTheDocument()
+
+    await router.navigate('/transactions/new')
+    await vi.waitFor(() => expect(screen.getByLabelText('Date')).toHaveValue('2026-11-05'))
   })
 
   it('asks the exchange rate only for an account in another currency', async () => {
@@ -197,8 +261,9 @@ describe('new transaction page', () => {
 
     await renderAt('/transactions/new')
 
-    expect(await screen.findByRole('option', { name: 'Home › Furniture › Room › Bed' })).toBeInTheDocument()
-    expect(screen.queryByRole('option', { name: /Old/ })).not.toBeInTheDocument()
+    const category = await screen.findByRole('combobox', { name: 'Category' })
+    expect(suggestions(category)).toContain('Home › Furniture › Room › Bed')
+    expect(suggestions(category).filter((label) => label.includes('Old'))).toEqual([])
     expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('PENDING')
     expect(screen.queryByRole('option', { name: 'Initial' })).not.toBeInTheDocument()
   })
