@@ -1,4 +1,6 @@
-import { useLoaderData, useSearchParams } from 'react-router'
+import { Link, useLoaderData, useLocation, useSearchParams } from 'react-router'
+import { backState } from '../components/backTo.ts'
+import { Icon } from '../components/Icon.tsx'
 import { EmptyState } from '../components/EmptyState.tsx'
 import { activeFilter } from '../components/listParams.ts'
 import listStyles from '../components/ListPage.module.css'
@@ -14,6 +16,7 @@ import { AccountTable } from './AccountTable.tsx'
 export function AccountsPage() {
   const { accounts, currencies } = useLoaderData<typeof accountsLoader>()
   const [searchParams] = useSearchParams()
+  const location = useLocation()
   const title = t('accounts.title')
   // The default view (open accounts, no name) has its own empty message.
   const filtered = Boolean(searchParams.get('name')) || activeFilter(searchParams) !== 'true'
@@ -23,6 +26,10 @@ export function AccountsPage() {
       <title>{pageTitle(title)}</title>
       <div className={listStyles.titleRow}>
         <h1>{title}</h1>
+        <Link to="/accounts/new" state={backState(location)} className={page.actionLink}>
+          <Icon name="plus" />
+          {t('accounts.new')}
+        </Link>
       </div>
       {/* A new URL (search, clear) resets the form to its values. */}
       <AccountFilters key={searchParams.toString()} />

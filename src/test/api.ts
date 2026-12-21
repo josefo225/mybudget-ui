@@ -16,7 +16,7 @@ export function mockApi(answer: (url: URL) => unknown) {
     .mockImplementation(async (input) => jsonResponse(200, answer(new URL(String(input)))))
 }
 
-export type ApiRequest = { method: string; url: URL; body: unknown }
+export type ApiRequest = { method: string; url: URL; headers: Headers; body: unknown }
 
 /**
  * Answers each API call with what `answer` gives for it: a Response as it is, anything else as
@@ -26,7 +26,12 @@ export function mockApiRequests(answer: (request: ApiRequest) => unknown) {
   const requests: ApiRequest[] = []
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
     const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
-    const request = { method: init?.method ?? 'GET', url: new URL(String(input)), body }
+    const request = {
+      method: init?.method ?? 'GET',
+      url: new URL(String(input)),
+      headers: new Headers(init?.headers),
+      body,
+    }
     requests.push(request)
     const result = answer(request)
     return result instanceof Response ? result : jsonResponse(200, result)

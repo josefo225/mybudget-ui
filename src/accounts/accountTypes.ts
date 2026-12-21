@@ -7,3 +7,6 @@ export const ACCOUNT_TYPE_LABELS: Record<AccountType, MessageKey> = {
   CREDIT_CARD: 'account.type.CREDIT_CARD',
   CASH: 'account.type.CASH',
 }
+
+/** The account types, in the order a form offers them. */
+export const ACCOUNT_TYPES: AccountType[] = ['BANK', 'CREDIT_CARD', 'CASH']

@@ -1,6 +1,10 @@
 import { redirect, type RouteObject } from 'react-router'
+import { accountAction, accountLoader } from './accounts/accountRoute.ts'
+import { AccountPage } from './accounts/AccountPage.tsx'
 import { accountsLoader } from './accounts/accountsLoader.ts'
 import { AccountsPage } from './accounts/AccountsPage.tsx'
+import { newAccountAction, newAccountLoader } from './accounts/newAccountRoute.ts'
+import { NewAccountPage } from './accounts/NewAccountPage.tsx'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { BaseCurrencyPage } from './configuration/BaseCurrencyPage.tsx'
 import { requireBaseCurrency } from './configuration/requireBaseCurrency.ts'
@@ -37,6 +41,13 @@ export const routes: RouteObject[] = [
           // The first screen: the accounts and their balances.
           { index: true, loader: () => redirect('/accounts') },
           { path: 'accounts', loader: accountsLoader, element: <AccountsPage /> },
+          {
+            path: 'accounts/new',
+            loader: newAccountLoader,
+            action: newAccountAction,
+            element: <NewAccountPage />,
+          },
+          { path: 'accounts/:id', loader: accountLoader, action: accountAction, element: <AccountPage /> },
           // TEMPORARY: each section's own feature replaces its placeholder (see FEATURES.md).
           { path: 'transactions', element: <SectionPlaceholderPage title={t('nav.transactions')} /> },
           { path: 'categories', element: <SectionPlaceholderPage title={t('nav.categories')} /> },

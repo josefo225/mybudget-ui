@@ -88,6 +88,21 @@ describe('accounts list', () => {
     expect(screen.getByText(/without planned transactions/)).toBeInTheDocument()
   })
 
+  it('links each account to its page and offers a new one, keeping the list to come back to', async () => {
+    mockBackend()
+    const user = userEvent.setup()
+
+    await renderAt('/accounts?name=sav')
+
+    expect(await screen.findByRole('link', { name: 'New account' })).toHaveAttribute('href', '/accounts/new')
+    expect(screen.getByRole('link', { name: 'Visa' })).toHaveAttribute('href', '/accounts/2')
+    await user.click(screen.getByRole('link', { name: 'New account' }))
+    expect(await screen.findByRole('link', { name: 'Back to accounts' })).toHaveAttribute(
+      'href',
+      '/accounts?name=sav',
+    )
+  })
+
   it('shows each account with its type, bank, currency, status and balance', async () => {
     mockBackend(() => pageOf([savings, wallet]))
 

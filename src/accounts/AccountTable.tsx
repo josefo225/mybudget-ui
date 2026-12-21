@@ -1,3 +1,5 @@
+import { Link, useLocation } from 'react-router'
+import { backState } from '../components/backTo.ts'
 import { Badge } from '../components/Badge.tsx'
 import styles from '../components/ListPage.module.css'
 import { SortHeader } from '../components/SortHeader.tsx'
@@ -20,6 +22,7 @@ type AccountTableProps = {
 const DEFAULT_SORT = 'name'
 
 export function AccountTable({ accounts, currencies, title }: AccountTableProps) {
+  const location = useLocation()
   return (
     <div className={styles.tableScroll}>
       <table aria-label={title}>
@@ -42,7 +45,11 @@ export function AccountTable({ accounts, currencies, title }: AccountTableProps)
         <tbody>
           {accounts.map((account) => (
             <tr key={account.id}>
-              <td>{account.name}</td>
+              <td>
+                <Link to={`/accounts/${account.id}`} state={backState(location)}>
+                  {account.name}
+                </Link>
+              </td>
               <td>{t(ACCOUNT_TYPE_LABELS[account.accountType])}</td>
               <td>{account.bank ?? '—'}</td>
               <td>{account.currency.code}</td>

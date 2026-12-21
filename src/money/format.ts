@@ -77,3 +77,15 @@ function formatDecimal(value: string, locale?: string): string {
     maximumFractionDigits: decimals,
   }).format(value as Intl.StringNumericLiteral)
 }
+
+/**
+ * Today's date in the browser's time zone as the API writes dates ("2026-12-20"): the default of
+ * a date field. Call it outside rendering (in a loader): it changes with time.
+ */
+export function todayIso(now = new Date()): string {
+  return `${now.getFullYear()}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`
+}
+
+function twoDigits(value: number): string {
+  return String(value).padStart(2, '0')
+}

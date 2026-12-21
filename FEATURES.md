@@ -84,7 +84,7 @@ the backend: login and base currency, accounts, categories, transactions, transf
       can't sort by the computed balance); `Pagination`, `SortHeader` and `listParams` from
       gatekeeper-ui; the style preview removed. Account names become links with the next
       feature.
-- [ ] **Account detail, create and edit:** `GET /accounts/{id}`; create (name, currency from
+- [x] **Account detail, create and edit:** `GET /accounts/{id}`; create (name, currency from
       `GET /currencies`, type, bank); edit (name, type, bank, with version; the currency
       can't change); close / reopen (`PATCH /active`, with confirmation; a closed account's
       transactions are read-only); set the initial balance (an `INITIAL` transaction, once).
