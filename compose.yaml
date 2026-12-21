@@ -1,0 +1,21 @@
+# The built web app (production image), run locally against the local gatekeeper
+# (http://localhost:8081) and mybudget backend (http://localhost:8082). See README, Deploy.
+#
+#   docker compose up -d --build    # http://localhost:5173
+#
+# Port 5173, so the local client registration (redirect URIs) and the local CORS origins of
+# gatekeeper and the backend work unchanged. Stop `npm run dev` first (same port).
+name: mybudget-ui
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        # The browser calls both directly, so they are the host's addresses, not service names.
+        VITE_GATEKEEPER_URL: http://localhost:8081
+        VITE_CLIENT_ID: mybudget-web
+        VITE_API_URL: http://localhost:8082
+    ports:
+      # Only reachable from this machine.
+      - '127.0.0.1:5173:8080'

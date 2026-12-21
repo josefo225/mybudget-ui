@@ -139,11 +139,14 @@ the backend: login and base currency, accounts, categories, transactions, transf
       browser's language, description) and one `DecimalsSettingForm` per decimals setting
       ("Not set: {default}" until saved the first time); the section placeholder page
       removed (Settings was its last use).
-- [ ] **README and deployment guide:** complete *Deploy* section (build arguments, static
+- [x] **README and deployment guide:** complete *Deploy* section (build arguments, static
       serving with the `index.html` fallback, HTTPS, CSP with gatekeeper's and the API's
       origins, production registration in gatekeeper, the origin to add to gatekeeper's and
       the backend's CORS); `Dockerfile`, `nginx/default.conf.template`, `.dockerignore` and a
-      `compose.yaml` on `127.0.0.1:5173`, copied from gatekeeper-ui.
+      `compose.yaml` on `127.0.0.1:5173`, copied from gatekeeper-ui. Done: `VITE_API_URL` added
+      as a third build argument (the build fails without it) and to the CSP's `connect-src`;
+      README *Troubleshooting*. From now on the local container is rebuilt after every
+      finished feature.
 
 ## Phase 2 — extras
 

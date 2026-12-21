@@ -98,31 +98,137 @@ Once per machine: `npx playwright install chromium`.
 
 ## Deploy
 
-The rest of this section (build, serving, HTTPS, Docker) comes with the *README and deployment
-guide* feature (see FEATURES.md).
+Every step and setting a deployment needs. Later features add to it here.
 
-### Registration in gatekeeper
+The app is **static files** (HTML, JS, CSS) with no server code. Any static host works if it
+meets the requirements below. The repository includes a Docker image (nginx) that does.
+
+In the examples, `<app-host>` is where the app is served, `<gatekeeper-host>` is gatekeeper's
+issuer and `<api-host>` is the mybudget backend.
+
+### 1. Register the app in gatekeeper
 
 Each environment has its own registration, made as data in gatekeeper's admin UI
 (gatekeeper-ui), never in gatekeeper's configuration or SQL.
 
-**Local** (already done): application `mybudget`, client `mybudget-web` with redirect URI
-`http://localhost:5173/callback`, post-logout redirect URI `http://localhost:5173/` and scopes
-`openid profile email`. Each user who signed up gets access to `mybudget` with the role `USER`.
-`http://localhost:5173` is in gatekeeper's and the backend's local CORS origins.
-
-**Production**, with the app served at `https://<app-host>`:
-
-1. In gatekeeper-ui, on the `mybudget` application (create it with code `mybudget` if the
-   environment doesn't have it), register the client `mybudget-web`:
+1. In gatekeeper-ui, open the `mybudget` application. If the environment doesn't have it,
+   create it with code `mybudget`. Then register the client `mybudget-web`:
    - redirect URI `https://<app-host>/callback`
    - post-logout redirect URI `https://<app-host>/`
    - scopes `openid`, `profile`, `email`
 
    The URIs must match the app's address exactly (scheme, host, port, path).
-2. Add `https://<app-host>` (the origin, without a path or trailing slash) to gatekeeper's
-   allowed CORS origins (`GATEKEEPER_CORS_ALLOWEDORIGINS`) and to the mybudget backend's CORS
-   origins, so the browser can call gatekeeper's token endpoint and the API.
+2. Add `https://<app-host>` to two CORS settings. Use the origin only, without a path or a
+   trailing slash. The browser calls gatekeeper's token endpoint and the API directly, so both
+   need it:
+   - gatekeeper's allowed origins (`GATEKEEPER_CORS_ALLOWEDORIGINS`, comma separated);
+   - the mybudget backend's CORS origins.
 3. Grant each user access to `mybudget` with the role `USER`.
-4. Build the app with `VITE_CLIENT_ID=mybudget-web` and gatekeeper's production issuer as
-   `VITE_GATEKEEPER_URL` (see *Settings*).
+
+**Locally** this is already done:
+- the same client is registered with `http://localhost:5173/callback` and
+  `http://localhost:5173/`;
+- `http://localhost:5173` is in gatekeeper's and the backend's local CORS origins;
+- each user who signed up gets the role `USER`.
+
+### 2. Build
+
+The three settings (see *Settings*) are read **at build time** and baked into the bundle, so
+each environment has its own build:
+
+```bash
+npm ci
+VITE_GATEKEEPER_URL=https://<gatekeeper-host> VITE_CLIENT_ID=mybudget-web \
+  VITE_API_URL=https://<api-host> npm run build
+# PowerShell: $env:VITE_GATEKEEPER_URL = '...'; $env:VITE_CLIENT_ID = '...'; $env:VITE_API_URL = '...'; npm run build
+```
+
+The result is in `dist/`: `index.html`, `favicon.svg` and `assets/`. The file names in
+`assets/` include a content hash.
+
+### 3. Serve it
+
+Whatever serves `dist/` must:
+
+- **Fall back to `index.html`** for every path that is not a file (`/transactions/42`,
+  `/callback`). The routes exist only in the browser.
+- **Cache the files correctly:**
+  - `index.html` with `Cache-Control: no-cache`, so a new deployment is picked up at the next
+    load;
+  - `assets/*` for a year (`public, max-age=31536000, immutable`).
+- **Send the security headers.** Above all, this Content-Security-Policy, with gatekeeper's
+  and the backend's URLs:
+  ```
+  default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;
+  font-src 'self'; connect-src 'self' https://<gatekeeper-host> https://<api-host>;
+  object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  ```
+  Also `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` and
+  `X-Frame-Options: DENY`. The login itself is a full-page redirect to gatekeeper, so it needs
+  nothing more. `connect-src` allows the token and revocation calls to gatekeeper and the API
+  calls to the backend.
+- **Use HTTPS only.** The host or the reverse proxy in front of it:
+  - terminates TLS;
+  - redirects HTTP to HTTPS;
+  - sends `Strict-Transport-Security: max-age=31536000`.
+
+  The redirect URIs registered in gatekeeper use `https://`.
+
+[nginx/default.conf.template](nginx/default.conf.template) does all of this except TLS. It is
+the reference for any other server.
+
+### 4. Docker image
+
+The [Dockerfile](Dockerfile):
+- builds the app with Node;
+- serves `dist/` with the config above, using nginx's official unprivileged image (not root,
+  port **8080**);
+- takes the settings as build arguments, and the build fails if one is missing.
+
+```bash
+docker build \
+  --build-arg VITE_GATEKEEPER_URL=https://<gatekeeper-host> \
+  --build-arg VITE_CLIENT_ID=mybudget-web \
+  --build-arg VITE_API_URL=https://<api-host> \
+  -t mybudget-ui .
+docker run -d -p 127.0.0.1:8080:8080 mybudget-ui   # behind the HTTPS reverse proxy
+```
+
+`VITE_GATEKEEPER_URL` and `VITE_API_URL` also go into the CSP's `connect-src`, so each is set
+in one place.
+- To update, build a new image and replace the container.
+- To roll back, run the previous image.
+
+### 5. Try the production image locally
+
+[compose.yaml](compose.yaml) builds the image with the local settings and serves it on
+`http://localhost:5173`, against the local gatekeeper and backend. It uses the same port as the
+dev server, so the local registration and CORS origins work unchanged. Stop `npm run dev`
+first.
+
+```bash
+docker compose up -d --build   # http://localhost:5173
+docker compose stop            # free the port for npm run dev
+docker compose down            # stop and remove the container
+```
+
+### 6. After the first deployment
+
+Log in, open an account and a transaction, and save something. Then check the browser console
+shows no CSP errors.
+
+## Troubleshooting
+
+- **`Port 5173 is already in use`:** the compose container or another dev server is running.
+  Stop it (`docker compose stop`), or find the process listening on 5173.
+- **gatekeeper says the redirect URI is invalid:** the client's registered redirect URIs don't
+  match `<origin>/callback` exactly (scheme, host, port).
+- **Login works but the token or API calls fail with a CORS error:** the app's origin is
+  missing from gatekeeper's allowed origins (`GATEKEEPER_CORS_ALLOWEDORIGINS`) or from the
+  backend's CORS origins.
+- **API calls are blocked with a CSP error in the console:** the image was built with another
+  `VITE_API_URL` or `VITE_GATEKEEPER_URL`. Rebuild it with the right one.
+- **"No access":** the account has no `USER` role in the `mybudget` application. An admin
+  grants it in gatekeeper-ui.
+- **Logged out after gatekeeper restarts locally:** its `local` profile generates a new signing
+  key at each start, so the old tokens stop working. Log in again.
