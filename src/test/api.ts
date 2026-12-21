@@ -37,9 +37,27 @@ export function mockApiRequests(answer: (request: ApiRequest) => unknown) {
 /** The user's base currency as `GET /configuration` lists it. */
 export const baseCurrencySetting = { name: 'baseCurrency', value: 'CRC', description: null, version: 0 }
 
-/** Answers `GET /configuration` with a base currency, so the pages behind requireBaseCurrency open. */
+/** The currencies as `GET /currencies` lists them (USD and MXN share "$"). */
+export const currencies = [
+  { code: 'CRC', name: 'Costa Rican colón', symbol: '₡' },
+  { code: 'MXN', name: 'Mexican peso', symbol: '$' },
+  { code: 'USD', name: 'US dollar', symbol: '$' },
+]
+
+/** An empty page, as a paged list answers when nothing matches. */
+export const emptyPage = { content: [], page: { size: 20, number: 0, totalElements: 0, totalPages: 0 } }
+
+/**
+ * A user who finished signup and has nothing yet: `GET /configuration` has a base currency (so
+ * the pages behind requireBaseCurrency open), the lists are empty.
+ */
 export function mockBaseCurrencySet() {
-  return mockApi((url) => (url.pathname.endsWith('/configuration') ? [baseCurrencySetting] : {}))
+  return mockApi((url) => {
+    if (url.pathname.endsWith('/configuration')) return [baseCurrencySetting]
+    if (url.pathname.endsWith('/currencies')) return currencies
+    if (url.pathname.endsWith('/accounts')) return emptyPage
+    return {}
+  })
 }
 
 /**

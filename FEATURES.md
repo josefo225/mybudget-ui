@@ -75,10 +75,15 @@ the backend: login and base currency, accounts, categories, transactions, transf
       `sharesSymbol`; `<Amount>` and `<Balance>`; types `Flow` and `AccountType`; the style
       preview uses them. Page tests compare with the formatter's own output (`asShown`), so
       they pass in any browser language.
-- [ ] **Accounts list (first screen):** paged table of the user's accounts with their current
+- [x] **Accounts list (first screen):** paged table of the user's accounts with their current
       balance (`GET /accounts?active=true&includeProjected=false`): name, type, bank,
       currency, balance in its own currency. Filters `name` and status (open by default),
       a "include planned" choice, sorting and paging in the URL. No totals (not available yet).
+      Done: `/` goes to `/accounts`; status badge column; balances with "owed" and the code
+      of a shared symbol (from `GET /currencies`); sort by name, type and bank (the backend
+      can't sort by the computed balance); `Pagination`, `SortHeader` and `listParams` from
+      gatekeeper-ui; the style preview removed. Account names become links with the next
+      feature.
 - [ ] **Account detail, create and edit:** `GET /accounts/{id}`; create (name, currency from
       `GET /currencies`, type, bank); edit (name, type, bank, with version; the currency
       can't change); close / reopen (`PATCH /active`, with confirmation; a closed account's

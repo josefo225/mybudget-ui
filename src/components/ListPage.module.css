@@ -45,3 +45,11 @@
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
+
+/* A checkbox filter: the box next to its text, on the filters' baseline. */
+.filters .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.4rem;
+}
