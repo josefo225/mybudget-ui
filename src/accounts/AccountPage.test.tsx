@@ -127,6 +127,11 @@ describe('account page', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Visa' })).toBeInTheDocument()
     const accountRequest = requests.find((request) => request.url.pathname.endsWith('/accounts/1'))
     expect(accountRequest?.url.searchParams.toString()).toBe('includeProjected=false')
+    // Its initial balance: the list leaves initial balances out unless asked, with the account.
+    const initialRequest = requests.find((request) => request.url.pathname.endsWith('/transactions'))
+    expect(initialRequest?.url.searchParams.toString()).toBe(
+      'accountId=1&status=INITIAL&includeInitial=true&size=1',
+    )
     const details = screen.getAllByRole('definition')
     expect(details[0]).toHaveTextContent('Credit card')
     expect(details[1]).toHaveTextContent('Bank B')
@@ -136,6 +141,10 @@ describe('account page', () => {
       within(details[4]).getByText(asShown(formatAmount('320.50', USD, { withCode: true }))),
     ).toBeInTheDocument()
     expect(within(details[4]).getByText('owed')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'See its transactions' })).toHaveAttribute(
+      'href',
+      '/transactions?accountId=1',
+    )
   })
 
   it('shows the error page for an account that does not exist', async () => {

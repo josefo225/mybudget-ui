@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router'
 import { backToFrom } from './backTo.ts'
 import styles from './BackLink.module.css'
 import { Icon } from './Icon.tsx'
+import page from './Page.module.css'
 
 type BackLinkProps = {
   /** Where to go when the page wasn't opened from a list (a bookmark, a pasted link). */
@@ -17,7 +18,7 @@ export function BackLink({ to, label }: BackLinkProps) {
   const location = useLocation()
   return (
     <p className={styles.back}>
-      <Link to={backToFrom(location.state) ?? to}>
+      <Link to={backToFrom(location.state) ?? to} className={page.linkButton}>
         <Icon name="back" size={20} />
         {label}
       </Link>
