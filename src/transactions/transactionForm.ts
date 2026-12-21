@@ -1,8 +1,9 @@
+import { plainDecimal } from '../money/decimalMask.ts'
 import type { Transaction } from './types.ts'
 
 /**
  * A transaction form's values as the API reads them (the fields create and edit share). Money
- * stays a string, as typed. A field the form doesn't show is left out: the exchange rate in the
+ * stays a string, as typed, without the thousands separators the inputs show. A field the form doesn't show is left out: the exchange rate in the
  * base currency (the backend uses 1).
  */
 export function transactionFields(form: FormData) {
@@ -12,8 +13,8 @@ export function transactionFields(form: FormData) {
     date: text('date'),
     description: text('description'),
     type: text('type'),
-    amount: text('amount'),
-    exchangeRate: text('exchangeRate') || undefined,
+    amount: plainDecimal(text('amount')),
+    exchangeRate: plainDecimal(text('exchangeRate')) || undefined,
     categoryId: categoryId ? Number(categoryId) : null,
     bankDate: text('bankDate') || null,
     // Blank bank texts are saved as null by the backend.

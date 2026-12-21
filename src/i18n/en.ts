@@ -22,7 +22,7 @@ export const en = {
   'welcome.saving': 'Saving…',
 
   'money.owed': 'owed',
-  'money.decimalHint': 'Digits only, with a point for decimals: 1500.50',
+  'money.decimalHint': 'Type digits, with a point for decimals; the thousands separators are added for you.',
   'currency.option': '{name} ({code}, {symbol})',
 
   'accounts.title': 'Accounts',

@@ -251,7 +251,7 @@ describe('transaction page', () => {
 
     const base = await screen.findByRole('textbox', { name: 'Amount in CRC' })
     const rate = screen.getByRole('textbox', { name: 'Exchange rate (USD to CRC)' })
-    expect(base).toHaveValue('60000.0000')
+    expect(base).toHaveValue('60,000.0000')
     await user.clear(base)
     await user.type(base, '61230')
     expect(rate).toHaveValue('510.250000')

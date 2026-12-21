@@ -183,7 +183,7 @@ describe('transfer page', () => {
       screen.getByText(asShown(formatFlowAmount('320.5000', 'INFLOW', USD, { withCode: true }))),
     ).toBeInTheDocument()
     expect(screen.getByText(`1 CRC = ${formatRate('0.001960')} USD`)).toBeInTheDocument()
-    expect(screen.getByRole('textbox', { name: 'Amount sent (CRC)' })).toHaveValue('163535.1300')
+    expect(screen.getByRole('textbox', { name: 'Amount sent (CRC)' })).toHaveValue('163,535.1300')
     expect(screen.getByRole('textbox', { name: 'Amount received (USD)' })).toHaveValue('320.5000')
   })
 

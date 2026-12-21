@@ -103,6 +103,8 @@ describe('new transfer page', () => {
     await user.type(screen.getByRole('textbox', { name: 'Description' }), 'Card payment')
     await user.type(screen.getByRole('textbox', { name: 'Amount sent (CRC)' }), '163535.13')
     await user.type(screen.getByRole('textbox', { name: 'Amount received (USD)' }), '320.50')
+    // Shown with thousands separators, sent without them.
+    expect(screen.getByRole('textbox', { name: 'Amount sent (CRC)' })).toHaveValue('163,535.13')
     await user.click(screen.getByRole('button', { name: 'Save transfer' }))
 
     await vi.waitFor(() => expect(posts(requests)).toHaveLength(1))

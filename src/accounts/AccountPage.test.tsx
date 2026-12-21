@@ -257,7 +257,7 @@ describe('account page', () => {
     await user.type(screen.getByRole('textbox', { name: 'Amount (USD)' }), '320.50')
     await user.type(screen.getByRole('textbox', { name: 'Exchange rate (USD to CRC)' }), '510.25')
     // The help next to the rate: the amount in the base currency, never sent.
-    expect(screen.getByRole('textbox', { name: 'Amount in CRC' })).toHaveValue('163535.1250')
+    expect(screen.getByRole('textbox', { name: 'Amount in CRC' })).toHaveValue('163,535.1250')
     await user.click(screen.getByRole('button', { name: 'Set initial balance' }))
     expect(await screen.findByText(/req-409/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Set initial balance' }))

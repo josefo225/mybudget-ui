@@ -4,12 +4,19 @@ import { FieldError } from '../components/FieldError.tsx'
 import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
 import { divide, multiply } from './decimal.ts'
+import { DecimalInput } from './DecimalInput.tsx'
+import { groupDecimal, plainDecimal } from './decimalMask.ts'
 
-/** A plain decimal with a point, as the API reads amounts and rates ("1500.50"). */
-const DECIMAL = '[0-9]+([.][0-9]+)?'
+/** The most decimals the API takes in an amount. */
+const AMOUNT_DECIMALS = 4
 
 /** The most decimals the API takes in an exchange rate. */
 const RATE_DECIMALS = 6
+
+/** A calculated value as the masked inputs show it (grouped), or empty when there is none. */
+function shown(value: string | null): string {
+  return value === null ? '' : groupDecimal(value)
+}
 
 type AmountFieldsProps = {
   /** The API's field errors, by field name (`amount`, `exchangeRate`). */
@@ -56,14 +63,14 @@ export function AmountFields({
   function fillBase() {
     const [amount, rate, base] = [refs.amount.current, refs.rate.current, refs.base.current]
     if (amount && rate && base) {
-      base.value = multiply(amount.value, rate.value, baseDecimals) ?? ''
+      base.value = shown(multiply(plainDecimal(amount.value), plainDecimal(rate.value), baseDecimals))
     }
   }
 
   function fillRate() {
     const [amount, rate, base] = [refs.amount.current, refs.rate.current, refs.base.current]
     if (amount && rate && base) {
-      rate.value = divide(base.value, amount.value, RATE_DECIMALS) ?? ''
+      rate.value = shown(divide(plainDecimal(base.value), plainDecimal(amount.value), RATE_DECIMALS))
     }
   }
 
@@ -71,15 +78,12 @@ export function AmountFields({
     <>
       <div className={page.field}>
         <label htmlFor={ids.amount}>{t('transaction.amountIn', { code: currencyCode })}</label>
-        <input
+        <DecimalInput
           ref={refs.amount}
           id={ids.amount}
           name="amount"
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
+          maxDecimals={AMOUNT_DECIMALS}
           required
-          pattern={DECIMAL}
           defaultValue={initial.amount}
           onChange={fillBase}
           aria-invalid={errors.amount ? true : undefined}
@@ -94,15 +98,12 @@ export function AmountFields({
         <div className={page.fieldPair}>
           <div className={page.field}>
             <label htmlFor={ids.rate}>{t('transaction.rate', { from: currencyCode, to: rateTo })}</label>
-            <input
+            <DecimalInput
               ref={refs.rate}
               id={ids.rate}
               name="exchangeRate"
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
+              maxDecimals={RATE_DECIMALS}
               required
-              pattern={DECIMAL}
               defaultValue={initial.exchangeRate}
               onChange={fillBase}
               aria-invalid={errors.exchangeRate ? true : undefined}
@@ -113,13 +114,10 @@ export function AmountFields({
           <div className={page.field}>
             <label htmlFor={ids.base}>{t('transaction.baseAmountIn', { code: rateTo })}</label>
             {/* No name: a help to find or check the rate, never sent. */}
-            <input
+            <DecimalInput
               ref={refs.base}
               id={ids.base}
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              pattern={DECIMAL}
+              maxDecimals={AMOUNT_DECIMALS}
               defaultValue={initial.baseAmount}
               onChange={fillRate}
               aria-describedby={ids.baseHint}

@@ -1,12 +1,13 @@
+import { plainDecimal } from '../money/decimalMask.ts'
 import type { Transfer } from './types.ts'
 
 /**
  * A transfer form's amounts as the API reads them. With both accounts in one currency the form
  * has one `amount`, sent as both; otherwise `fromAmount` and `toAmount`. Money stays a string,
- * as typed.
+ * as typed, without the thousands separators the inputs show.
  */
 export function transferAmounts(form: FormData) {
-  const text = (name: string) => String(form.get(name) ?? '')
+  const text = (name: string) => plainDecimal(String(form.get(name) ?? ''))
   const single = form.has('amount')
   return {
     fromAmount: single ? text('amount') : text('fromAmount'),
