@@ -13,6 +13,9 @@ import type { transactionLoader } from './transactionRoute.ts'
 import { STATUS_LABELS, STATUS_TONES } from './transactionStatuses.ts'
 import { TransactionStatusForm } from './TransactionStatusForm.tsx'
 
+/** A rate of 0: a transfer side between two accounts not in the base currency has no rate. */
+const NO_RATE = /^0+(\.0+)?$/
+
 /**
  * One transaction: details, edit, status and, last, delete. A reconciled transaction or a side of
  * a transfer can't be edited or deleted here (the API refuses): the page says why instead.
@@ -22,6 +25,8 @@ export function TransactionPage() {
     useLoaderData<typeof transactionLoader>()
   const { account } = transaction
   const inBase = account.currency.code === baseCurrency
+  // Rate and base amount, unless the account is in the base currency or there is no rate.
+  const withRate = !inBase && !NO_RATE.test(transaction.exchangeRate)
   const base = currencies.find(({ code }) => code === baseCurrency)
   const transfer = transaction.transferTransactionId !== null
   const reconciled = transaction.status === 'RECONCILED'
@@ -55,7 +60,7 @@ export function TransactionPage() {
             {transaction.type === 'INFLOW' ? t('transaction.type.INFLOW') : t('transaction.type.OUTFLOW')}
           </span>
         </dd>
-        {!inBase && (
+        {withRate && (
           <>
             <dt>{t('transaction.exchangeRate')}</dt>
             <dd>{formatRate(transaction.exchangeRate)}</dd>
@@ -95,7 +100,12 @@ export function TransactionPage() {
         )}
       </dl>
 
-      {transfer && <p className={page.hint}>{t('transaction.transferHint')}</p>}
+      {transfer && (
+        <p className={page.hint}>
+          {t('transaction.transferHint')}{' '}
+          <Link to={`/transfers/${transaction.id}`}>{t('transaction.openTransfer')}</Link>
+        </p>
+      )}
       {reconciled && !transfer && <p className={page.hint}>{t('transaction.reconciledHint')}</p>}
 
       {editable && (

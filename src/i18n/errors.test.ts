@@ -23,7 +23,6 @@ const errorCodes = [
   'transfer.initialStatus',
   'transfer.amountsDiffer',
   'transfer.rateMismatch',
-  'transfer.baseRateRequired',
   'transfer.rateOutOfRange',
   'transaction.exchangeRateRequired',
   'currency.unknown',

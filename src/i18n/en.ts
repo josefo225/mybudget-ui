@@ -149,7 +149,8 @@ export const en = {
   'transaction.createdMessage': 'Transaction created.',
   'transaction.deletedMessage': 'Transaction deleted.',
   'transaction.transferHint':
-    'This is one side of a transfer: its amounts are changed, and the transfer deleted, as a whole (coming with transfers). Its status can change here.',
+    'This is one side of a transfer: its amounts are changed, and the transfer deleted, as a whole. Its status can change here.',
+  'transaction.openTransfer': 'Open the transfer',
   'transaction.reconciledHint':
     'Reconciled transactions cannot be edited or deleted: change the status back to Pending first.',
   'transaction.edit.title': 'Edit',
@@ -170,6 +171,29 @@ export const en = {
   'transaction.status.PROJECTED': 'Planned',
   'transaction.status.PENDING': 'Pending',
   'transaction.status.RECONCILED': 'Reconciled',
+  'transfers.new': 'New transfer',
+  'newTransfer.title': 'New transfer',
+  'newTransfer.chooseAccountsFirst': 'Choose both accounts to enter the amounts.',
+  'newTransfer.submit': 'Save transfer',
+  'transfer.from': 'From',
+  'transfer.to': 'To',
+  'transfer.sideFrom': 'From {name}',
+  'transfer.sideTo': 'To {name}',
+  'transfer.amountSent': 'Amount sent ({code})',
+  'transfer.amountReceived': 'Amount received ({code})',
+  'transfer.rate': 'Rate',
+  'transfer.rateValue': '1 {from} = {rate} {to}',
+  'transfer.typedRate': 'Exchange rate of these amounts: {rate} ({inverse}).',
+  'transfer.createdMessage': 'Transfer created.',
+  'transfer.deletedMessage': 'Transfer deleted.',
+  'transfer.reconciledHint':
+    'A side of this transfer is reconciled: it cannot be edited or deleted. Change that side back to Pending first.',
+  'transfer.edit.title': 'Edit amounts',
+  'transfer.edit.hint':
+    'Only the amounts can change. To change the date, description or accounts, delete the transfer and create it again.',
+  'transfer.delete': 'Delete the transfer',
+  'transfer.delete.title': 'Delete {description}?',
+  'transfer.delete.text': 'Both sides are deleted for good, in {from} and in {to}: this cannot be undone.',
   'categories.title': 'Categories',
   'categories.filters': 'Filter categories',
   'categories.filter.name': 'Name',
@@ -273,8 +297,6 @@ export const en = {
   'api.transfer.initialStatus': 'A transfer cannot be an initial balance.',
   'api.transfer.amountsDiffer': 'Both accounts are in {currencyCode}, so both amounts must be the same.',
   'api.transfer.rateMismatch': 'The exchange rate does not match the two amounts.',
-  'api.transfer.baseRateRequired':
-    'Neither account is in your base currency: type the exchange rate from {currencyCode} to it.',
   'api.transfer.rateOutOfRange':
     'The two amounts are too far apart to calculate an exchange rate. Check them.',
   'api.transaction.exchangeRateRequired':

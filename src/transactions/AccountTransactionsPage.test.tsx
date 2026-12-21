@@ -90,6 +90,10 @@ describe('transactions of one account', () => {
       'href',
       '/accounts/2/transactions/new',
     )
+    expect(screen.getByRole('link', { name: 'New transfer' })).toHaveAttribute(
+      'href',
+      '/transfers/new?fromAccountId=2',
+    )
   })
 
   it('keeps the account in every search, and adds the initial balance only when asked', async () => {
@@ -126,6 +130,7 @@ describe('transactions of one account', () => {
     expect(await screen.findByText('This account has no transactions yet.')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('(closed)')
     expect(screen.queryByRole('link', { name: 'New transaction' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'New transfer' })).not.toBeInTheDocument()
   })
 
   it('shows the error page for an account that does not exist', async () => {

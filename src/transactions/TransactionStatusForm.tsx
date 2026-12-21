@@ -2,20 +2,10 @@ import { useFetcher } from 'react-router'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
 import { Icon } from '../components/Icon.tsx'
 import page from '../components/Page.module.css'
-import type { MessageKey } from '../i18n/t.ts'
 import { t } from '../i18n/t.ts'
 import type { transactionAction } from './transactionRoute.ts'
-import type { Transaction, TransactionStatus } from './types.ts'
-
-/**
- * The one change each status offers, in the owner's flow: planned → pending → reconciled, and
- * reconciled back to pending (to edit it). The API allows others; the UI offers only these.
- */
-const NEXT_STATUS: Partial<Record<TransactionStatus, { status: TransactionStatus; label: MessageKey }>> = {
-  PROJECTED: { status: 'PENDING', label: 'transaction.next.PROJECTED' },
-  PENDING: { status: 'RECONCILED', label: 'transaction.next.PENDING' },
-  RECONCILED: { status: 'PENDING', label: 'transaction.next.RECONCILED' },
-}
+import { NEXT_STATUS } from './transactionStatuses.ts'
+import type { Transaction } from './types.ts'
 
 type TransactionStatusFormProps = {
   transaction: Transaction

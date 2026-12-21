@@ -1,7 +1,7 @@
 /*
- * Exact arithmetic on plain decimal strings ("2500.50"), for the one calculation the owner
- * approved in the frontend: the exchange rate ↔ base amount help while typing (CLAUDE.md, Main
- * principles). The values are scaled integers in BigInt, never JS numbers, so no digit is lost.
+ * Exact arithmetic on plain decimal strings ("2500.50"), for the calculations the owner approved
+ * in the frontend: the exchange rate ↔ base amount help, and a transfer's rate between its two
+ * amounts, both shown while typing (CLAUDE.md, Main principles). The values are scaled integers in BigInt, never JS numbers, so no digit is lost.
  * Results are rounded half-up to the decimals asked for.
  */
 

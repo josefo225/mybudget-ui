@@ -110,11 +110,25 @@ the backend: login and base currency, accounts, categories, transactions, transf
       (`/accounts/{id}/transactions`: the account fixed as a label, an "Initial balance"
       filter, new transactions in that account only), linked from the account page and from
       each row of the accounts list; saving or deleting returns to the list it came from.
-- [ ] **Transfers:** create (from and to accounts, date, description, amounts: one field when
+- [x] **Transfers:** create (from and to accounts, date, description, amounts: one field when
       both have the same currency, optional rate, `baseRate` only when neither account is in
       the base currency, status) with an `Idempotency-Key`; edit the amounts (`fromVersion`,
       `toVersion`); delete both sides (with confirmation). Not editable when a side is
-      reconciled or an account is closed.
+      reconciled or an account is closed. Done: `/transfers/new` ("New transfer" on the
+      general list and on an account's list, which picks it as the source; the account chosen
+      on one side can't be chosen on the other) and `/transfers/{id}` (both sides, the rate,
+      edit the amounts, each side's status with the flow buttons, delete); transfer rows and
+      the transaction page link to it; saving or deleting returns to the list it came from.
+      No base rate: the backend dropped it (be-mybudget *transfer without base rate*); a side
+      with `exchangeRate` "0" shows no rate or base amount. With two currencies the form shows
+      the rate of the typed amounts, both ways (display only: the second approved exception
+      in CLAUDE.md). The optional `rate` check is left out.
+- [ ] **Amount input mask:** amount inputs show thousands separators and the decimal
+      separator while typing, so big amounts are easy to read ("1,250,000.50"), in every form
+      with an amount (transactions, initial balance, transfers; also the rate and the "Amount
+      in {base}" help). What is sent stays the API's plain string ("1250000.50"), never a JS
+      number; this is formatting, not calculation. Caret position, pasting and deleting must
+      keep working; the decimals allowed stay the API's limits.
 - [ ] **Settings:** the user's settings (`GET /configuration`): base currency (read only),
       `amountDecimals` (0–4) and `rateDecimals` (0–6, warning that few decimals make small
       rates look like zero), each with an optional description; create (`POST`) or change

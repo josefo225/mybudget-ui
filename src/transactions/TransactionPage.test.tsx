@@ -279,12 +279,32 @@ describe('transaction page', () => {
     )
   })
 
+  it('shows no rate or base amount for a transfer side that has none', async () => {
+    mockBackend(
+      transaction({
+        account: { id: 2, name: 'Visa', currency: USD },
+        amount: '100.0000',
+        exchangeRate: '0.000000',
+        baseAmount: '0.00',
+        transferTransactionId: 8,
+        category: null,
+      }),
+    )
+
+    await renderAt('/transactions/7')
+
+    expect(await screen.findByText(/one side of a transfer/)).toBeInTheDocument()
+    expect(screen.queryByText('Exchange rate')).not.toBeInTheDocument()
+    expect(screen.queryByText('In your base currency')).not.toBeInTheDocument()
+  })
+
   it('offers only the status for one side of a transfer', async () => {
     mockBackend(transaction({ transferTransactionId: 8, category: null }))
 
     await renderAt('/transactions/7')
 
     expect(await screen.findByText(/one side of a transfer/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Open the transfer' })).toHaveAttribute('href', '/transfers/7')
     expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Delete the transaction' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Mark as reconciled' })).toBeInTheDocument()

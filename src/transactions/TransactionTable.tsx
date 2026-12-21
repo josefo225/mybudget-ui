@@ -51,7 +51,14 @@ export function TransactionTable({
                 <time dateTime={transaction.date}>{formatDate(transaction.date)}</time>
               </td>
               <td>
-                <Link to={`/transactions/${transaction.id}`} state={backState(location)}>
+                <Link
+                  to={
+                    transaction.transferTransactionId === null
+                      ? `/transactions/${transaction.id}`
+                      : `/transfers/${transaction.id}`
+                  }
+                  state={backState(location)}
+                >
                   {transaction.description}
                 </Link>
                 {/* One side of a transfer: not income or an expense. */}
