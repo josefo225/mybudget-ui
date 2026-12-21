@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
-import { Link, useRouteError } from 'react-router'
+import { Link, Navigate, useRouteError } from 'react-router'
 import { ApiError } from '../api/ApiError.ts'
 import { NoAccessPage } from '../auth/NoAccessPage.tsx'
 import { useAuthUser } from '../auth/useAuthUser.ts'
 import { ErrorMessage } from '../components/ErrorMessage.tsx'
+import { WELCOME_PATH } from '../configuration/requireBaseCurrency.ts'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from './pageTitle.ts'
 
@@ -21,13 +22,18 @@ export function ErrorPage({ text = t('error.page') }: ErrorPageProps) {
   const error = useRouteError()
   const user = useAuthUser()
   const forbidden = error instanceof ApiError && error.status === 403
+  const baseCurrencyMissing = error instanceof ApiError && error.code === 'configuration.baseCurrencyMissing'
 
   useEffect(() => {
-    if (!forbidden) {
+    if (!forbidden && !baseCurrencyMissing) {
       console.error(error)
     }
-  }, [error, forbidden])
+  }, [error, forbidden, baseCurrencyMissing])
 
+  if (baseCurrencyMissing) {
+    // Signup isn't finished: the user chooses the base currency first.
+    return <Navigate to={WELCOME_PATH} replace />
+  }
   if (forbidden) {
     // A page's loader was refused: the account has no USER role in mybudget (any more).
     return <NoAccessPage email={user?.profile.email ?? user?.profile.sub ?? ''} />

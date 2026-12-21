@@ -1,8 +1,9 @@
-import { NavLink, Outlet, useNavigation } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { LoggedOutPage } from '../auth/LoggedOutPage.tsx'
 import { LogoutButton } from '../auth/LogoutButton.tsx'
 import { NoAccessPage } from '../auth/NoAccessPage.tsx'
 import { useAuthUser } from '../auth/useAuthUser.ts'
+import { WELCOME_PATH } from '../configuration/requireBaseCurrency.ts'
 import { hasUserRole } from '../auth/userManager.ts'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { t, type MessageKey } from '../i18n/t.ts'
@@ -21,6 +22,7 @@ const SECTIONS: { to: string; icon: IconName; label: MessageKey }[] = [
 export function AppLayout() {
   const user = useAuthUser()
   const navigation = useNavigation()
+  const location = useLocation()
 
   if (!user) {
     return <LoggedOutPage />
@@ -40,14 +42,17 @@ export function AppLayout() {
           <Icon name="wallet" size={24} />
           {t('app.name')}
         </span>
-        <nav aria-label={t('nav.label')} className={styles.nav}>
-          {SECTIONS.map((section) => (
-            <NavLink key={section.to} to={section.to} className={navLinkClass}>
-              <Icon name={section.icon} />
-              {t(section.label)}
-            </NavLink>
-          ))}
-        </nav>
+        {/* Not while choosing the base currency: every section would send the user back there. */}
+        {location.pathname !== WELCOME_PATH && (
+          <nav aria-label={t('nav.label')} className={styles.nav}>
+            {SECTIONS.map((section) => (
+              <NavLink key={section.to} to={section.to} className={navLinkClass}>
+                <Icon name={section.icon} />
+                {t(section.label)}
+              </NavLink>
+            ))}
+          </nav>
+        )}
         <div className={styles.account}>
           <ThemeToggle />
           <span className={styles.user}>{user.profile.name ?? email}</span>

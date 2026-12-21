@@ -33,3 +33,11 @@ export function mockApiRequests(answer: (request: ApiRequest) => unknown) {
   })
   return requests
 }
+
+/** The user's base currency as `GET /configuration` lists it. */
+export const baseCurrencySetting = { name: 'baseCurrency', value: 'CRC', description: null, version: 0 }
+
+/** Answers `GET /configuration` with a base currency, so the pages behind requireBaseCurrency open. */
+export function mockBaseCurrencySet() {
+  return mockApi((url) => (url.pathname.endsWith('/configuration') ? [baseCurrencySetting] : {}))
+}

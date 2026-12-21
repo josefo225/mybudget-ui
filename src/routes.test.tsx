@@ -2,9 +2,10 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { userManager } from './auth/userManager.ts'
 import { routes } from './routes.tsx'
+import { mockBaseCurrencySet } from './test/api.ts'
 import { fakeUser, logInAs } from './test/auth.ts'
 
 function renderAt(path: string) {
@@ -12,6 +13,11 @@ function renderAt(path: string) {
   render(<RouterProvider router={router} />)
   return router
 }
+
+beforeEach(() => {
+  // The pages need a base currency (requireBaseCurrency).
+  mockBaseCurrencySet()
+})
 
 describe('routes: login and logout', () => {
   it('sends a visitor without a login to gatekeeper, coming back to the same page', async () => {

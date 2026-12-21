@@ -48,3 +48,22 @@ describe('ErrorPage', () => {
     expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', '/')
   })
 })
+
+describe('ErrorPage: signup not finished', () => {
+  it('sends the user to choose the base currency instead of showing an error', async () => {
+    const router = createMemoryRouter([
+      {
+        path: '/',
+        loader: () => {
+          throw new ApiError({ status: 422, code: 'configuration.baseCurrencyMissing', requestId: 'req-1' })
+        },
+        element: <p>never shown</p>,
+        errorElement: <ErrorPage />,
+      },
+      { path: '/welcome', element: <h1>Welcome</h1> },
+    ])
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Welcome' })).toBeInTheDocument()
+  })
+})

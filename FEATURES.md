@@ -59,10 +59,14 @@ the backend: login and base currency, accounts, categories, transactions, transf
       the visual style's danger button), `EmptyState`; a TEMPORARY placeholder page per
       section until its own feature. `Pagination`, `SortHeader` and `listParams` wait for
       *Accounts list* (their first use).
-- [ ] **Base currency (finish signup):** after login, if `GET /configuration` has no
+- [x] **Base currency (finish signup):** after login, if `GET /configuration` has no
       `baseCurrency`, a page asks for it (picked from `GET /currencies`) before anything else
       and `POST`s it; explains it can't be changed later. Handles
-      `configuration.baseCurrencyMissing` from any page by sending the user there.
+      `configuration.baseCurrencyMissing` from any page by sending the user there. Done: a
+      `requireBaseCurrency` router middleware (asks once per session) sends the user to
+      `/welcome` (no navigation there); currency names in the browser's language; an
+      already-set currency (`configuration.alreadySet`) just goes home; types `Setting` and
+      `Currency`.
 - [ ] **Money formatting:** one shared formatter in `src/money/` for amounts (string in,
       `Intl.NumberFormat` with the string's own decimals, symbol and code when ambiguous, sign
       by `type`, "owed" for credit card debt) and dates (`YYYY-MM-DD` without `new Date()`).

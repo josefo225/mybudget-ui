@@ -2,14 +2,20 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { routes } from '../routes.tsx'
+import { mockBaseCurrencySet } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
 
 async function renderPreview() {
   await logInAs()
   render(<RouterProvider router={createMemoryRouter(routes, { initialEntries: ['/'] })} />)
 }
+
+beforeEach(() => {
+  // The pages need a base currency (requireBaseCurrency).
+  mockBaseCurrencySet()
+})
 
 describe('StylePreviewPage', () => {
   it('shows the sample lists with amounts that carry their sign', async () => {
