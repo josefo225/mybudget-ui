@@ -12,6 +12,16 @@ export const en = {
   'theme.light': 'Light theme',
   'theme.dark': 'Dark theme',
 
+  'welcome.title': 'Welcome to mybudget',
+  'welcome.text':
+    'Before you start, choose your base currency. Each amount in another currency gets an exchange rate to it.',
+  'welcome.currency': 'Base currency',
+  'welcome.choose': 'Choose a currency',
+  'welcome.option': '{name} ({code}, {symbol})',
+  'welcome.warning': 'It cannot be changed later: choose carefully.',
+  'welcome.submit': 'Save and start',
+  'welcome.saving': 'Saving…',
+
   'placeholder.text': 'This page comes with the next features.',
 
   'dialog.cancel': 'Cancel',

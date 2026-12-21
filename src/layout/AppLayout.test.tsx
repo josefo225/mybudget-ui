@@ -2,9 +2,10 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, type RouteObject } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes.tsx'
 import { logInAs } from '../test/auth.ts'
+import { mockBaseCurrencySet } from '../test/api.ts'
 import { AppLayout } from './AppLayout.tsx'
 
 async function renderLoggedInAt(path: string, appRoutes: RouteObject[] = routes) {
@@ -15,6 +16,11 @@ async function renderLoggedInAt(path: string, appRoutes: RouteObject[] = routes)
 }
 
 const navigation = () => within(screen.getByRole('navigation', { name: 'Main' }))
+
+beforeEach(() => {
+  // The pages need a base currency (requireBaseCurrency).
+  mockBaseCurrencySet()
+})
 
 describe('AppLayout', () => {
   it('links to every section', async () => {
