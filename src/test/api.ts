@@ -67,6 +67,7 @@ export function mockBaseCurrencySet() {
     if (url.pathname.endsWith('/configuration')) return [baseCurrencySetting]
     if (url.pathname.endsWith('/currencies')) return currencies
     if (url.pathname.endsWith('/accounts')) return emptyPage
+    if (url.pathname.endsWith('/accounts/groups')) return []
     return {}
   })
 }

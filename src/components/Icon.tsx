@@ -9,6 +9,12 @@ const DUO = { fill: 'currentColor', fillOpacity: 0.22 } as const
  * text color, with a faint duotone fill. Add one here when a page needs it.
  */
 const ICONS = {
+  home: (
+    <>
+      <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" {...DUO} />
+      <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19zM9.5 20.5v-6h5v6" />
+    </>
+  ),
   wallet: (
     <>
       <rect x="3" y="7" width="18" height="13" rx="2.5" {...DUO} />

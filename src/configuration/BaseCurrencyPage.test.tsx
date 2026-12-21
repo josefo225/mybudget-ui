@@ -34,6 +34,7 @@ function mockBackend({ settings = [], saveAnswer }: Backend = {}) {
     }
     if (path.endsWith('/configuration')) return stored
     if (path.endsWith('/accounts')) return emptyPage
+    if (path.endsWith('/accounts/groups')) return []
     return {}
   })
 }
@@ -83,7 +84,7 @@ describe('base currency (finish signup)', () => {
     await user.click(screen.getByRole('button', { name: 'Save and start' }))
 
     expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument()
-    expect(currentPath(router)).toBe('/accounts')
+    expect(currentPath(router)).toBe('/')
     const save = requests.find((request) => request.method === 'POST')
     expect(save?.url.pathname).toBe('/api/v1/configuration')
     expect(save?.body).toEqual({ name: 'baseCurrency', value: 'CRC' })
@@ -105,7 +106,7 @@ describe('base currency (finish signup)', () => {
 
     const router = await renderAt('/welcome')
 
-    await vi.waitFor(() => expect(currentPath(router)).toBe('/accounts'))
+    await vi.waitFor(() => expect(currentPath(router)).toBe('/'))
   })
 
   it('goes home when the base currency was already set elsewhere', async () => {
@@ -122,7 +123,7 @@ describe('base currency (finish signup)', () => {
     await user.selectOptions(await screen.findByRole('combobox', { name: 'Base currency' }), 'USD')
     await user.click(screen.getByRole('button', { name: 'Save and start' }))
 
-    await vi.waitFor(() => expect(currentPath(router)).toBe('/accounts'))
+    await vi.waitFor(() => expect(currentPath(router)).toBe('/'))
   })
 
   it('shows a refused save in the form, with its error id and the field error', async () => {
