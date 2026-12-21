@@ -3,6 +3,7 @@ import { api } from '../api/api.ts'
 import type { Page } from '../api/types.ts'
 import { runAction } from '../api/runAction.ts'
 import { baseCurrencyCode } from '../configuration/requireBaseCurrency.ts'
+import { amountDecimals } from '../configuration/settings.ts'
 import type { Setting } from '../configuration/types.ts'
 import type { Currency } from '../currencies/types.ts'
 import { todayIso } from '../money/format.ts'
@@ -31,6 +32,7 @@ export async function accountLoader({ params, request }: LoaderFunctionArgs) {
     account,
     initialBalance: initial.content.at(0) ?? null,
     baseCurrency: baseCurrencyCode(settings),
+    amountDecimals: amountDecimals(settings),
     currencies,
     today: todayIso(),
   }

@@ -98,12 +98,18 @@ the backend: login and base currency, accounts, categories, transactions, transf
       kept in the URL. Transfers shown as transfers (their two sides linked), statuses as
       badges, amounts with sign and currency. Initial balances never show here: the API leaves
       them out (only the account page asks for its own, with `includeInitial=true`).
-- [ ] **Create and edit transactions:** create (account, date, description, type, amount,
+- [x] **Create and edit transactions:** create (account, date, description, type, amount,
       exchange rate only when the account isn't in the base currency, open categories,
       status, bank fields) with an `Idempotency-Key` per action; edit from `GET /{id}` (exact
-      numbers; a closed category still shown); change status (`PATCH /status`, also back from
-      `RECONCILED` to `PENDING`); delete (permanent, with confirmation). Reconciled and
-      transfer transactions not editable here.
+      numbers; a closed category still shown); change status (`PATCH /status`) with one button
+      per step of the flow planned → pending → reconciled → pending; delete (permanent, with
+      confirmation). Reconciled and transfer transactions not editable here; an initial
+      balance editable from its account page (no category, no status change). Done also: an
+      "Amount in {base}" help next to the exchange rate (rate ↔ base amount, exact string
+      math, never sent: the approved exception in CLAUDE.md); one account's transactions
+      (`/accounts/{id}/transactions`: the account fixed as a label, an "Initial balance"
+      filter, new transactions in that account only), linked from the account page and from
+      each row of the accounts list; saving or deleting returns to the list it came from.
 - [ ] **Transfers:** create (from and to accounts, date, description, amounts: one field when
       both have the same currency, optional rate, `baseRate` only when neither account is in
       the base currency, status) with an `Idempotency-Key`; edit the amounts (`fromVersion`,
@@ -130,6 +136,17 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       hardcoded (TEMPORARY in `src/categories/tree.ts`): the real limit is a server setting the
       API doesn't expose (only `422 category.maxDepth` carries it). Needs a backend feature first
       (e.g. the limit in `GET /configuration` or a field in the tree); then read it from there.
+- [ ] **The other account of a transfer in the lists:** each side of a transfer says where the
+      money went or came from ("Transfer to Visa", "Transfer from Savings") instead of only
+      "Transfer out" / "Transfer in". A transaction row only has `transferTransactionId`, so it
+      needs a backend feature first: the other side's account (id, name) in each
+      `TransactionResponse` of a transfer. No extra request per row.
+- [ ] **Change the status of several transactions at once:** in the transactions lists (all, or
+      one account's), select several rows and move them to their next status together (e.g. mark
+      a month's pending ones as reconciled after checking the bank statement), with the same flow
+      as one transaction (planned → pending → reconciled → pending). Needs a backend batch
+      endpoint first (all or nothing, one request, each with its version), rather than one
+      `PATCH /status` per row from the browser.
 - [ ] **Second language:** a Spanish translation file next to the English one, and a language
       picker (or the browser's language).
 - [ ] **Uncategorized inbox:** a view of the transactions that still need a category

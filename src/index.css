@@ -313,3 +313,15 @@ dialog h2 {
     min-height: 2.75rem;
   }
 }
+
+/* A folded part of a form (e.g. a transaction's bank details). */
+details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  /* Keeps its list-item display, so the browser draws the fold arrow. */
+  padding: var(--space-2) 0;
+}
+
+details[open] > summary {
+  margin-bottom: var(--space-3);
+}

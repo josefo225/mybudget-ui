@@ -180,3 +180,32 @@
   color: var(--color-text);
   border-color: var(--color-primary);
 }
+
+/* Two fields side by side that go together (exchange rate and base amount), stacked on phones. */
+.fieldPair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.fieldPair > .field {
+  flex: 1 1 12rem;
+}
+
+.fieldPair > .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* The account a page is fixed to, as a label (next to a heading, or in a form instead of a choice). */
+.accountLabel {
+  display: inline-block;
+  padding: 0.1rem 0.75rem;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  vertical-align: middle;
+  color: var(--color-text);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+}

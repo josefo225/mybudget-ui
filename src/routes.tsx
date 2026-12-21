@@ -20,6 +20,12 @@ import { ErrorPage } from './layout/ErrorPage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
 import { SectionPlaceholderPage } from './layout/SectionPlaceholderPage.tsx'
 import { t } from './i18n/t.ts'
+import { accountTransactionsLoader } from './transactions/accountTransactionsLoader.ts'
+import { AccountTransactionsPage } from './transactions/AccountTransactionsPage.tsx'
+import { newTransactionAction, newTransactionLoader } from './transactions/newTransactionRoute.ts'
+import { NewTransactionPage } from './transactions/NewTransactionPage.tsx'
+import { transactionAction, transactionLoader } from './transactions/transactionRoute.ts'
+import { TransactionPage } from './transactions/TransactionPage.tsx'
 import { transactionsLoader } from './transactions/transactionsLoader.ts'
 import { TransactionsPage } from './transactions/TransactionsPage.tsx'
 
@@ -56,6 +62,18 @@ export const routes: RouteObject[] = [
             element: <NewAccountPage />,
           },
           { path: 'accounts/:id', loader: accountLoader, action: accountAction, element: <AccountPage /> },
+          {
+            path: 'accounts/:id/transactions',
+            loader: accountTransactionsLoader,
+            element: <AccountTransactionsPage />,
+          },
+          {
+            // A new transaction in that account: the account can't be changed.
+            path: 'accounts/:id/transactions/new',
+            loader: newTransactionLoader,
+            action: newTransactionAction,
+            element: <NewTransactionPage />,
+          },
           { path: 'categories', loader: categoriesLoader, element: <CategoriesPage /> },
           {
             path: 'categories/new',
@@ -70,6 +88,18 @@ export const routes: RouteObject[] = [
             element: <CategoryPage />,
           },
           { path: 'transactions', loader: transactionsLoader, element: <TransactionsPage /> },
+          {
+            path: 'transactions/new',
+            loader: newTransactionLoader,
+            action: newTransactionAction,
+            element: <NewTransactionPage />,
+          },
+          {
+            path: 'transactions/:id',
+            loader: transactionLoader,
+            action: transactionAction,
+            element: <TransactionPage />,
+          },
           // TEMPORARY: each section's own feature replaces its placeholder (see FEATURES.md).
           { path: 'settings', element: <SectionPlaceholderPage title={t('nav.settings')} /> },
           { path: '*', element: <NotFoundPage /> },

@@ -126,6 +126,18 @@ describe('transactions list', () => {
     ).toEqual(['Any status', 'Planned', 'Pending', 'Reconciled'])
   })
 
+  it('links each transaction to its page, and a new one to the account filtered by', async () => {
+    mockBackend()
+
+    await renderAt('/transactions?accountId=2')
+
+    expect(await screen.findByRole('link', { name: 'Lunch' })).toHaveAttribute('href', '/transactions/1')
+    expect(screen.getByRole('link', { name: 'New transaction' })).toHaveAttribute(
+      'href',
+      '/transactions/new?accountId=2',
+    )
+  })
+
   it('shows each transaction with its date, account, category, status and signed amount', async () => {
     mockBackend()
 

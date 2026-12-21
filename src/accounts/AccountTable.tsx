@@ -1,6 +1,8 @@
 import { Link, useLocation } from 'react-router'
 import { backState } from '../components/backTo.ts'
 import { Badge } from '../components/Badge.tsx'
+import { Icon } from '../components/Icon.tsx'
+import page from '../components/Page.module.css'
 import styles from '../components/ListPage.module.css'
 import { SortHeader } from '../components/SortHeader.tsx'
 import type { Currency } from '../currencies/types.ts'
@@ -40,6 +42,7 @@ export function AccountTable({ accounts, currencies, title }: AccountTableProps)
             <th scope="col" className={styles.numeric}>
               {t('accounts.column.balance')}
             </th>
+            <th scope="col">{t('accounts.column.transactions')}</th>
           </tr>
         </thead>
         <tbody>
@@ -67,6 +70,17 @@ export function AccountTable({ accounts, currencies, title }: AccountTableProps)
                   accountType={account.accountType}
                   withCode={sharesSymbol(account.currency, currencies)}
                 />
+              </td>
+              <td>
+                <Link
+                  to={`/accounts/${account.id}/transactions`}
+                  state={backState(location)}
+                  className={page.linkButton}
+                  aria-label={t('accounts.seeTransactionsOf', { name: account.name })}
+                >
+                  <Icon name="transactions" size={18} />
+                  {t('accounts.seeTransactions')}
+                </Link>
               </td>
             </tr>
           ))}
