@@ -132,10 +132,13 @@ the backend: login and base currency, accounts, categories, transactions, transf
       point for decimals in every browser (the owner's choice); `decimalMask.ts`
       (`groupDecimal`, `plainDecimal`, `maskInput`) and a shared `DecimalInput` (4 decimals in
       amounts, 6 in rates); the actions and the "changed" checks take the separators out.
-- [ ] **Settings:** the user's settings (`GET /configuration`): base currency (read only),
+- [x] **Settings:** the user's settings (`GET /configuration`): base currency (read only),
       `amountDecimals` (0–4) and `rateDecimals` (0–6, warning that few decimals make small
       rates look like zero), each with an optional description; create (`POST`) or change
-      (`PUT`, with version).
+      (`PUT`, with version). Done: `/settings` with the base currency (code, name in the
+      browser's language, description) and one `DecimalsSettingForm` per decimals setting
+      ("Not set: {default}" until saved the first time); the section placeholder page
+      removed (Settings was its last use).
 - [ ] **README and deployment guide:** complete *Deploy* section (build arguments, static
       serving with the `index.html` fallback, HTTPS, CSP with gatekeeper's and the API's
       origins, production registration in gatekeeper, the origin to add to gatekeeper's and

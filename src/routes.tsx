@@ -14,11 +14,12 @@ import { NewCategoryPage } from './categories/NewCategoryPage.tsx'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { BaseCurrencyPage } from './configuration/BaseCurrencyPage.tsx'
 import { requireBaseCurrency } from './configuration/requireBaseCurrency.ts'
+import { SettingsPage } from './configuration/SettingsPage.tsx'
+import { settingsAction, settingsLoader } from './configuration/settingsRoute.ts'
 import { welcomeAction, welcomeLoader } from './configuration/welcomeRoute.ts'
 import { AppLayout } from './layout/AppLayout.tsx'
 import { ErrorPage } from './layout/ErrorPage.tsx'
 import { NotFoundPage } from './layout/NotFoundPage.tsx'
-import { SectionPlaceholderPage } from './layout/SectionPlaceholderPage.tsx'
 import { t } from './i18n/t.ts'
 import { newTransferAction, newTransferLoader } from './transfers/newTransferRoute.ts'
 import { NewTransferPage } from './transfers/NewTransferPage.tsx'
@@ -116,8 +117,7 @@ export const routes: RouteObject[] = [
             action: transferAction,
             element: <TransferPage />,
           },
-          // TEMPORARY: each section's own feature replaces its placeholder (see FEATURES.md).
-          { path: 'settings', element: <SectionPlaceholderPage title={t('nav.settings')} /> },
+          { path: 'settings', loader: settingsLoader, action: settingsAction, element: <SettingsPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
