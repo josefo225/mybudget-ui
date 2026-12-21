@@ -1,0 +1,11 @@
+# Only what the image build needs: no local installs, builds, settings, test output or history.
+node_modules
+dist
+.env*
+test-results
+playwright-report
+.git
+.claude
+.vscode
+.idea
+*.log
