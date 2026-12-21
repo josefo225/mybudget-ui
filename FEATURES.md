@@ -123,12 +123,15 @@ the backend: login and base currency, accounts, categories, transactions, transf
       with `exchangeRate` "0" shows no rate or base amount. With two currencies the form shows
       the rate of the typed amounts, both ways (display only: the second approved exception
       in CLAUDE.md). The optional `rate` check is left out.
-- [ ] **Amount input mask:** amount inputs show thousands separators and the decimal
+- [x] **Amount input mask:** amount inputs show thousands separators and the decimal
       separator while typing, so big amounts are easy to read ("1,250,000.50"), in every form
       with an amount (transactions, initial balance, transfers; also the rate and the "Amount
       in {base}" help). What is sent stays the API's plain string ("1250000.50"), never a JS
       number; this is formatting, not calculation. Caret position, pasting and deleting must
-      keep working; the decimals allowed stay the API's limits.
+      keep working; the decimals allowed stay the API's limits. Done: comma thousands and a
+      point for decimals in every browser (the owner's choice); `decimalMask.ts`
+      (`groupDecimal`, `plainDecimal`, `maskInput`) and a shared `DecimalInput` (4 decimals in
+      amounts, 6 in rates); the actions and the "changed" checks take the separators out.
 - [ ] **Settings:** the user's settings (`GET /configuration`): base currency (read only),
       `amountDecimals` (0–4) and `rateDecimals` (0–6, warning that few decimals make small
       rates look like zero), each with an optional description; create (`POST`) or change

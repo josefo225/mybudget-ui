@@ -138,10 +138,10 @@ describe('new transaction page', () => {
     const base = screen.getByRole('textbox', { name: 'Amount in CRC' })
     await user.type(amount, '120')
     await user.type(rate, '510.25')
-    expect(base).toHaveValue('61230.0000')
+    expect(base).toHaveValue('61,230.0000')
     await user.clear(amount)
     await user.type(amount, '3')
-    expect(base).toHaveValue('1530.7500')
+    expect(base).toHaveValue('1,530.7500')
     // Typing the base amount fills in the rate, rounded to 6 decimals.
     await user.clear(base)
     await user.type(base, '10')

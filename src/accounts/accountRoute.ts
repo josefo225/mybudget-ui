@@ -6,6 +6,7 @@ import { baseCurrencyCode } from '../configuration/requireBaseCurrency.ts'
 import { amountDecimals } from '../configuration/settings.ts'
 import type { Setting } from '../configuration/types.ts'
 import type { Currency } from '../currencies/types.ts'
+import { plainDecimal } from '../money/decimalMask.ts'
 import { todayIso } from '../money/format.ts'
 import type { Transaction } from '../transactions/types.ts'
 import type { Account } from './types.ts'
@@ -74,10 +75,10 @@ export async function accountAction({ params, request }: ActionFunctionArgs) {
             date: text('date'),
             description: text('description'),
             type: text('type'),
-            // Money stays a string, as typed.
-            amount: text('amount'),
+            // Money stays a string, as typed, without the thousands separators the inputs show.
+            amount: plainDecimal(text('amount')),
             // Only in another currency than the base one; left out otherwise (the backend uses 1).
-            exchangeRate: text('exchangeRate') || undefined,
+            exchangeRate: plainDecimal(text('exchangeRate')) || undefined,
             status: 'INITIAL',
           },
           // Made once when the form was shown: a retry never creates a second initial balance.

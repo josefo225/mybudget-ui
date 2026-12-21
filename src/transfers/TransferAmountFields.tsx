@@ -4,10 +4,12 @@ import { FieldError } from '../components/FieldError.tsx'
 import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
 import { divide } from '../money/decimal.ts'
+import { DecimalInput } from '../money/DecimalInput.tsx'
+import { plainDecimal } from '../money/decimalMask.ts'
 import { formatRate } from '../money/format.ts'
 
-/** A plain decimal with a point, as the API reads amounts ("1500.50"). */
-const DECIMAL = '[0-9]+([.][0-9]+)?'
+/** The most decimals the API takes in an amount. */
+const AMOUNT_DECIMALS = 4
 
 /** The decimals of the rate shown while typing (the API's rates have 6). */
 const RATE_DECIMALS = 6
@@ -15,27 +17,26 @@ const RATE_DECIMALS = 6
 type AmountInputProps = {
   name: string
   label: string
-  value: string
+  /** The plain amount to start with. */
+  defaultValue: string
+  /** Gets the plain amount (without separators) on every change. */
   onChange: (value: string) => void
   error: ApiFieldError | undefined
 }
 
-/** One amount, typed as text and sent as typed. */
-function AmountInput({ name, label, value, onChange, error }: AmountInputProps) {
+/** One amount, typed as text with thousands separators, sent without them. */
+function AmountInput({ name, label, defaultValue, onChange, error }: AmountInputProps) {
   const ids = { input: useId(), hint: useId(), error: useId() }
   return (
     <div className={page.field}>
       <label htmlFor={ids.input}>{label}</label>
-      <input
+      <DecimalInput
         id={ids.input}
         name={name}
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
+        maxDecimals={AMOUNT_DECIMALS}
         required
-        pattern={DECIMAL}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
+        defaultValue={defaultValue}
+        onChange={(event) => onChange(plainDecimal(event.currentTarget.value))}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${ids.hint} ${ids.error}` : ids.hint}
       />
@@ -70,7 +71,7 @@ export function TransferAmountFields({ errors, fromCode, toCode, initial = {} }:
       <AmountInput
         name="amount"
         label={t('transaction.amountIn', { code: fromCode })}
-        value={fromAmount}
+        defaultValue={fromAmount}
         onChange={setFromAmount}
         error={errors.fromAmount ?? errors.toAmount}
       />
@@ -83,14 +84,14 @@ export function TransferAmountFields({ errors, fromCode, toCode, initial = {} }:
       <AmountInput
         name="fromAmount"
         label={t('transfer.amountSent', { code: fromCode })}
-        value={fromAmount}
+        defaultValue={fromAmount}
         onChange={setFromAmount}
         error={errors.fromAmount}
       />
       <AmountInput
         name="toAmount"
         label={t('transfer.amountReceived', { code: toCode })}
-        value={toAmount}
+        defaultValue={toAmount}
         onChange={setToAmount}
         error={errors.toAmount}
       />
