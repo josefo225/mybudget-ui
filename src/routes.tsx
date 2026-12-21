@@ -5,6 +5,12 @@ import { accountsLoader } from './accounts/accountsLoader.ts'
 import { AccountsPage } from './accounts/AccountsPage.tsx'
 import { newAccountAction, newAccountLoader } from './accounts/newAccountRoute.ts'
 import { NewAccountPage } from './accounts/NewAccountPage.tsx'
+import { categoriesLoader } from './categories/categoriesLoader.ts'
+import { CategoriesPage } from './categories/CategoriesPage.tsx'
+import { categoryAction, categoryLoader } from './categories/categoryRoute.ts'
+import { CategoryPage } from './categories/CategoryPage.tsx'
+import { newCategoryAction, newCategoryLoader } from './categories/newCategoryRoute.ts'
+import { NewCategoryPage } from './categories/NewCategoryPage.tsx'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
 import { BaseCurrencyPage } from './configuration/BaseCurrencyPage.tsx'
 import { requireBaseCurrency } from './configuration/requireBaseCurrency.ts'
@@ -48,9 +54,21 @@ export const routes: RouteObject[] = [
             element: <NewAccountPage />,
           },
           { path: 'accounts/:id', loader: accountLoader, action: accountAction, element: <AccountPage /> },
+          { path: 'categories', loader: categoriesLoader, element: <CategoriesPage /> },
+          {
+            path: 'categories/new',
+            loader: newCategoryLoader,
+            action: newCategoryAction,
+            element: <NewCategoryPage />,
+          },
+          {
+            path: 'categories/:id',
+            loader: categoryLoader,
+            action: categoryAction,
+            element: <CategoryPage />,
+          },
           // TEMPORARY: each section's own feature replaces its placeholder (see FEATURES.md).
           { path: 'transactions', element: <SectionPlaceholderPage title={t('nav.transactions')} /> },
-          { path: 'categories', element: <SectionPlaceholderPage title={t('nav.categories')} /> },
           { path: 'settings', element: <SectionPlaceholderPage title={t('nav.settings')} /> },
           { path: '*', element: <NotFoundPage /> },
         ],

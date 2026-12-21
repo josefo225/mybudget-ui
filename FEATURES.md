@@ -88,7 +88,7 @@ the backend: login and base currency, accounts, categories, transactions, transf
       `GET /currencies`, type, bank); edit (name, type, bank, with version; the currency
       can't change); close / reopen (`PATCH /active`, with confirmation; a closed account's
       transactions are read-only); set the initial balance (an `INITIAL` transaction, once).
-- [ ] **Categories:** the tree (`GET /categories`, filters `active` and `name` with their
+- [x] **Categories:** the tree (`GET /categories`, filters `active` and `name` with their
       ancestors); create (root or child; no "add child" at the last level), edit and move
       (`PUT`, not under itself or a descendant), close (warning that its descendants close too)
       and reopen. Handles `category.nameTaken`, `category.maxDepth`, `category.parentCycle`,
@@ -125,6 +125,10 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
 - [ ] **Generated API types:** generate the TypeScript types from the backend's OpenAPI
       (`npx openapi-typescript http://localhost:8082/v3/api-docs -o src/api/schema.d.ts`)
       instead of writing them by hand, as the backend suggests. The owner decides.
+- [ ] **Category depth limit from the backend:** the UI hides "Add subcategory" at level 4,
+      hardcoded (TEMPORARY in `src/categories/tree.ts`): the real limit is a server setting the
+      API doesn't expose (only `422 category.maxDepth` carries it). Needs a backend feature first
+      (e.g. the limit in `GET /configuration` or a field in the tree); then read it from there.
 - [ ] **Second language:** a Spanish translation file next to the English one, and a language
       picker (or the browser's language).
 - [ ] **Uncategorized inbox:** a view of the transactions that still need a category
