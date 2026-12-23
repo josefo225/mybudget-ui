@@ -4,13 +4,16 @@ import { FieldError } from '../components/FieldError.tsx'
 import page from '../components/Page.module.css'
 import type { Currency } from '../currencies/types.ts'
 import { t } from '../i18n/t.ts'
-import { BudgetCategoryFields, type BudgetLine } from './BudgetCategoryFields.tsx'
+import { BudgetCategoryFields } from './BudgetCategoryFields.tsx'
+import type { BudgetLine } from './budgetForm.ts'
 import type { CategoryChoice } from './choices.ts'
 import { PERIOD_LABELS, PERIODS } from './period.ts'
 
 type BudgetFieldsProps = {
   choices: CategoryChoice[]
   base: Currency
+  currencies: Currency[]
+  amountDecimals: number
   errors: Partial<Record<string, ApiFieldError>>
   /** The starting values: the saved ones when editing. */
   initial: { name: string; period: string; lines: BudgetLine[] }
@@ -18,7 +21,15 @@ type BudgetFieldsProps = {
 }
 
 /** A budget's name, period and category lines. */
-export function BudgetFields({ choices, base, errors, initial, onLinesChange }: BudgetFieldsProps) {
+export function BudgetFields({
+  choices,
+  base,
+  currencies,
+  amountDecimals,
+  errors,
+  initial,
+  onLinesChange,
+}: BudgetFieldsProps) {
   const ids = { name: useId(), nameError: useId(), period: useId(), periodError: useId() }
   return (
     <>
@@ -57,6 +68,8 @@ export function BudgetFields({ choices, base, errors, initial, onLinesChange }: 
         choices={choices}
         initial={initial.lines}
         base={base}
+        currencies={currencies}
+        amountDecimals={amountDecimals}
         errors={errors}
         onLinesChange={onLinesChange}
       />

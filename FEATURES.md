@@ -213,6 +213,10 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       the planned money in, money out and balance; the progress has a Money in and a Money out
       table (each only when the budget has such lines) and the balance below; money in says
       "Below / On / Above plan", with its colors reversed.
+- [ ] **Budget in several currencies** (needs be-mybudget's feature *Budget in several
+      currencies*): each budget category line is planned in its own currency, with an exchange rate
+      the user writes (required for another currency than the base one); the totals and the
+      progress stay in the base currency, and the progress shows each plan as written.
 - [ ] **Remembered texts** (needs the backend's feature, be-mybudget *Remembered texts*): manage
       the bank texts the user saved as a description and category; the import uses them.
 - [ ] **Import tests through the page:** Vitest 5.1 can't read a jsdom 31 file into the router's

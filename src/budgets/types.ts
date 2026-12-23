@@ -1,3 +1,4 @@
+import type { Currency } from '../currencies/types.ts'
 import type { Flow } from '../money/types.ts'
 
 /** How long a budget's period lasts from the start date the user picks. */
@@ -9,11 +10,19 @@ export type BudgetStatus = 'UNDER' | 'AT' | 'OVER'
 /** The category a budget line is for, as the API names it. */
 type BudgetCategoryRef = { id: number; name: string }
 
-/** One line of a budget: a category, money to receive (`INFLOW`) or to spend, and its planned amount. */
+/**
+ * One line of a budget: a category, money to receive (`INFLOW`) or to spend, and its planned amount
+ * in its own currency, with the user's exchange rate to the base currency.
+ */
 export type BudgetCategory = {
   category: BudgetCategoryRef
   type: Flow
+  currency: Currency
   amount: string
+  /** "1.000000" in the base currency. */
+  exchangeRate: string
+  /** `amount × exchangeRate` in the base currency, calculated by the backend. */
+  baseAmount: string
 }
 
 /** A budget as the API answers it (`BudgetResponse`); categories sorted by name. */
@@ -23,7 +32,7 @@ export type Budget = {
   period: BudgetPeriod
   active: boolean
   version: number
-  /** The planned money in, money out and what should be left (in − out), calculated by the backend. */
+  /** The planned money in, money out and what should be left (in − out), in the base currency. */
   totalInflow: string
   totalOutflow: string
   balance: string
@@ -34,6 +43,9 @@ export type Budget = {
 export type BudgetCategoryProgress = {
   category: BudgetCategoryRef
   type: Flow
+  /** The plan as the user wrote it, in its own currency; every other amount is in the base currency. */
+  currency: Currency
+  amount: string
   planned: string
   /** What was spent (`OUTFLOW`) or received (`INFLOW`), net: it can be negative. */
   actual: string

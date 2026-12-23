@@ -68,6 +68,8 @@ describe('budget page', () => {
             {
               category: { id: 8, name: 'Salary' },
               type: 'INFLOW',
+              currency: currencies[2],
+              amount: '4.0000',
               planned: '2000.0000',
               actual: '2100.0000',
               remaining: '-100.0000',
@@ -85,6 +87,12 @@ describe('budget page', () => {
     const salary = within(moneyIn).getByRole('row', { name: /Salary/ })
     expect(salary).toHaveTextContent(shown('2100.0000'))
     expect(salary).toHaveTextContent('Above plan')
+    expect(salary).toHaveTextContent(
+      `Planned as ${asShown(formatAmount('4.0000', currencies[2], { withCode: true }))}`,
+    )
+    expect(
+      within(screen.getByRole('table', { name: 'Money out' })).queryByText(/Planned as/),
+    ).not.toBeInTheDocument()
     expect(within(moneyIn).getByRole('row', { name: /Total/ })).toHaveTextContent('Above plan')
     const moneyOut = screen.getByRole('table', { name: 'Money out' })
     expect(within(moneyOut).queryByRole('row', { name: /Salary/ })).not.toBeInTheDocument()

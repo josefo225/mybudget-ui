@@ -342,9 +342,13 @@ export const en = {
   'budget.period': 'Period',
   'budget.categories': 'Categories',
   'budget.categories.hint':
-    'A planned amount in {code} per category, money in (like a salary) or money out: type to search a category, then pick one from the list. A category covers its subcategories, so a category and one of its parents or subcategories cannot both be in the budget (they are not suggested).',
+    'A planned amount per category, money in (like a salary) or money out, in its own currency (with your exchange rate to {code} for another one): type to search a category, then pick one from the list. A category covers its subcategories, so a category and one of its parents or subcategories cannot both be in the budget (they are not suggested).',
   'budget.category': 'Category {n}',
   'budget.amount': 'Planned amount {n} ({code})',
+  'budget.currency': 'Currency {n}',
+  'budget.rate': 'Exchange rate {n} ({from} to {to})',
+  'budget.baseAmount': 'Planned amount {n} in {code}',
+  'budget.progress.asPlanned': 'Planned as {amount}',
   'budget.chooseCategory': 'Choose a category',
   'budget.addCategory': 'Add category',
   'budget.remove': 'Remove',
@@ -554,6 +558,8 @@ export const en = {
   'api.budget.notFound': 'This budget does not exist (id {id}).',
   'api.budget.nameTaken': 'Another budget is already called "{name}" (closed ones count too).',
   'api.budget.categoryRepeated': 'A category is in the budget more than once (id {categoryId}).',
+  'api.budget.exchangeRateRequired':
+    'A category is planned in {currencyCode}, not your base currency: type its exchange rate (category id {categoryId}).',
   'api.budget.categoryOverlap':
     'A category is in the budget together with one of its parent categories, which already covers it (ids {categoryId} and {ancestorId}). Remove one of them.',
   'api.recurringTransaction.notFound': 'This recurring transaction does not exist (id {id}).',

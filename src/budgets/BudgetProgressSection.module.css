@@ -1,0 +1,6 @@
+/* A plan in another currency, as the user wrote it, under its amount in the base currency. */
+.asPlanned {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}

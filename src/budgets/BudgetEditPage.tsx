@@ -11,16 +11,26 @@ import type { budgetEditAction, budgetEditLoader } from './budgetEditRoute.ts'
 import { budgetBody } from './budgetForm.ts'
 import { BudgetFields } from './BudgetFields.tsx'
 
-/** The values compared to tell a change: name, period and each line's category, type and amount. */
-function valuesKey(
-  name: string,
-  period: string,
-  lines: { categoryId: number | null; type: string; amount: string }[],
-) {
+type LineValues = {
+  categoryId: number | null
+  type: string
+  currencyCode: string
+  amount: string
+  exchangeRate?: string
+}
+
+/** The values compared to tell a change: name, period and each line's category, type, currency, amount and rate. */
+function valuesKey(name: string, period: string, lines: LineValues[]) {
   return JSON.stringify([
     name,
     period,
-    lines.map(({ categoryId, type, amount }) => [categoryId, type, amount]),
+    lines.map(({ categoryId, type, currencyCode, amount, exchangeRate }) => [
+      categoryId,
+      type,
+      currencyCode,
+      amount,
+      exchangeRate ?? null,
+    ]),
   ])
 }
 
@@ -29,14 +39,17 @@ function valuesKey(
  * version it loaded; then back to the budget. Close / reopen last.
  */
 export function BudgetEditPage() {
-  const { budget, choices, base } = useLoaderData<typeof budgetEditLoader>()
+  const { budget, choices, base, currencies, amountDecimals } = useLoaderData<typeof budgetEditLoader>()
   const result = useActionData<typeof budgetEditAction>()
   const navigation = useNavigation()
   const formRef = useRef<HTMLFormElement>(null)
-  const lines = budget.categories.map(({ category, type, amount }) => ({
+  // As the form sends them: no rate for a line in the base currency.
+  const lines: LineValues[] = budget.categories.map(({ category, type, currency, amount, exchangeRate }) => ({
     categoryId: category.id,
     type,
+    currencyCode: currency.code,
     amount,
+    exchangeRate: currency.code === base.code ? undefined : exchangeRate,
   }))
   // The saved values as text, since a reload gives new objects.
   const savedValues = valuesKey(budget.name, budget.period, lines)
@@ -72,15 +85,22 @@ export function BudgetEditPage() {
         <BudgetFields
           choices={choices}
           base={base}
+          currencies={currencies}
+          amountDecimals={amountDecimals}
           errors={errors}
           initial={{
             name: budget.name,
             period: budget.period,
-            lines: lines.map(({ categoryId, type, amount }) => ({
-              categoryId: String(categoryId),
-              type,
-              amount,
-            })),
+            lines: budget.categories.map(
+              ({ category, type, currency, amount, exchangeRate, baseAmount }) => ({
+                categoryId: String(category.id),
+                type,
+                currencyCode: currency.code,
+                amount,
+                exchangeRate,
+                baseAmount,
+              }),
+            ),
           }}
           onLinesChange={checkChanged}
         />

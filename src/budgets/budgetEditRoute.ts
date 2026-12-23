@@ -2,7 +2,7 @@ import { redirect, type ActionFunctionArgs, type LoaderFunctionArgs } from 'reac
 import { api } from '../api/api.ts'
 import { runAction } from '../api/runAction.ts'
 import type { CategoryNode } from '../categories/types.ts'
-import { loadBaseCurrency } from './baseCurrency.ts'
+import { loadBudgetCurrencies } from './baseCurrency.ts'
 import { budgetBody } from './budgetForm.ts'
 import { categoryChoices } from './choices.ts'
 import type { Budget } from './types.ts'
@@ -13,13 +13,13 @@ import type { Budget } from './types.ts'
  */
 export async function budgetEditLoader({ params, request }: LoaderFunctionArgs) {
   const { signal } = request
-  const [budget, tree, base] = await Promise.all([
+  const [budget, tree, money] = await Promise.all([
     api.get<Budget>(`/budgets/${encodeURIComponent(params.id ?? '')}`, { signal }),
     api.get<CategoryNode[]>('/categories', { signal }),
-    loadBaseCurrency(signal),
+    loadBudgetCurrencies(signal),
   ])
   const budgeted = budget.categories.map(({ category }) => category.id)
-  return { budget, choices: categoryChoices(tree, budgeted), base }
+  return { budget, choices: categoryChoices(tree, budgeted), ...money }
 }
 
 /**

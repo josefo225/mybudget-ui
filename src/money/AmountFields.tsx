@@ -33,6 +33,8 @@ type AmountFieldsProps = {
    * hint that says so. Required with the decimal hint by default.
    */
   optionalAmountHint?: string
+  /** Other labels for the three fields (e.g. numbered, when a form has several lines of them). */
+  labels?: { amount: string; rate: string; base: string }
 }
 
 /** The id of a field's error message, from the field's own id. */
@@ -55,6 +57,11 @@ export function AmountFields({
   baseDecimals,
   initial = {},
   optionalAmountHint,
+  labels = {
+    amount: t('transaction.amountIn', { code: currencyCode }),
+    rate: t('transaction.rate', { from: currencyCode, to: rateTo ?? '' }),
+    base: t('transaction.baseAmountIn', { code: rateTo ?? '' }),
+  },
 }: AmountFieldsProps) {
   const ids = { amount: useId(), amountHint: useId(), rate: useId(), base: useId(), baseHint: useId() }
   const refs = {
@@ -83,7 +90,7 @@ export function AmountFields({
   return (
     <>
       <div className={page.field}>
-        <label htmlFor={ids.amount}>{t('transaction.amountIn', { code: currencyCode })}</label>
+        <label htmlFor={ids.amount}>{labels.amount}</label>
         <DecimalInput
           ref={refs.amount}
           id={ids.amount}
@@ -103,7 +110,7 @@ export function AmountFields({
       {rateTo && (
         <div className={page.fieldPair}>
           <div className={page.field}>
-            <label htmlFor={ids.rate}>{t('transaction.rate', { from: currencyCode, to: rateTo })}</label>
+            <label htmlFor={ids.rate}>{labels.rate}</label>
             <DecimalInput
               ref={refs.rate}
               id={ids.rate}
@@ -118,7 +125,7 @@ export function AmountFields({
             <FieldError id={errorId(ids.rate)} error={errors.exchangeRate} />
           </div>
           <div className={page.field}>
-            <label htmlFor={ids.base}>{t('transaction.baseAmountIn', { code: rateTo })}</label>
+            <label htmlFor={ids.base}>{labels.base}</label>
             {/* No name: a help to find or check the rate, never sent. */}
             <DecimalInput
               ref={refs.base}

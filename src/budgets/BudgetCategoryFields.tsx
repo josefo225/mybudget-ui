@@ -8,37 +8,40 @@ import { Icon } from '../components/Icon.tsx'
 import page from '../components/Page.module.css'
 import type { Currency } from '../currencies/types.ts'
 import { t } from '../i18n/t.ts'
-import { DecimalInput } from '../money/DecimalInput.tsx'
-import type { Flow } from '../money/types.ts'
+import { currencyName } from '../currencies/currencyName.ts'
+import { AmountFields } from '../money/AmountFields.tsx'
+import { newLine, type BudgetLine } from './budgetForm.ts'
 import { overlaps, type CategoryChoice } from './choices.ts'
 import { FLOW_LABELS, FLOWS } from './period.ts'
 import styles from './BudgetCategoryFields.module.css'
-
-/** A category line as the form starts it: the saved category id, type and amount ("" for a new line). */
-export type BudgetLine = { categoryId: string; type: Flow; amount: string }
 
 type Row = BudgetLine & { key: string }
 
 type BudgetCategoryFieldsProps = {
   choices: CategoryChoice[]
   initial: BudgetLine[]
-  /** The base currency, which the amounts are in. */
+  /** The base currency: a line in another one asks for the exchange rate to it. */
   base: Currency
+  currencies: Currency[]
+  /** The decimals of the "amount in the base currency" help: the user's `amountDecimals`. */
+  amountDecimals: number
   /** The API's field errors, by field name (`categories[1].amount`). */
   errors: Partial<Record<string, ApiFieldError>>
-  /** Called after a line is added or removed, once the form shows it. */
+  /** Called after a line is added or removed or its currency changes, once the form shows it. */
   onLinesChange?: () => void
 }
 
 /**
- * The budget's lines: a category (searched by typing), money in or out and its planned amount
- * each, added and removed freely. A category chosen in one line is not suggested in the others, nor are its
+ * The budget's lines: a category (searched by typing), money in or out, a currency and the planned
+ * amount in it (with the exchange rate to the base currency for another one), added and removed freely. A category chosen in one line is not suggested in the others, nor are its
  * ancestors and descendants (it already covers them); the API checks it again.
  */
 export function BudgetCategoryFields({
   choices,
   initial,
   base,
+  currencies,
+  amountDecimals,
   errors,
   onLinesChange,
 }: BudgetCategoryFieldsProps) {
@@ -68,10 +71,12 @@ export function BudgetCategoryFields({
       <FieldError id={`${id}-categories`} error={errors.categories} />
       {rows.map((row, index) => {
         const n = index + 1
-        const ids = { type: `${id}-type-${row.key}`, amount: `${id}-amount-${row.key}` }
+        const ids = { type: `${id}-type-${row.key}`, currency: `${id}-currency-${row.key}` }
         const categoryError = errors[`categories[${index}].categoryId`]
         const typeError = errors[`categories[${index}].type`]
-        const amountError = errors[`categories[${index}].amount`]
+        const currencyError = errors[`categories[${index}].currencyCode`]
+        const code = row.currencyCode
+        const rateTo = code === base.code ? null : base.code
         const taken = chosenElsewhere(row)
         return (
           <div key={row.key} className={styles.line}>
@@ -120,18 +125,51 @@ export function BudgetCategoryFields({
               <FieldError id={`${ids.type}-error`} error={typeError} />
             </div>
             <div className={page.field}>
-              <label htmlFor={ids.amount}>{t('budget.amount', { n, code: base.code })}</label>
-              <DecimalInput
-                id={ids.amount}
-                name="amount"
-                required
-                maxDecimals={4}
-                defaultValue={row.amount}
-                aria-invalid={amountError ? true : undefined}
-                aria-describedby={amountError ? `${ids.amount}-error` : undefined}
-              />
-              <FieldError id={`${ids.amount}-error`} error={amountError} />
+              <label htmlFor={ids.currency}>{t('budget.currency', { n })}</label>
+              <select
+                id={ids.currency}
+                name="currencyCode"
+                value={code}
+                onChange={(event) =>
+                  // Also shows or hides the rate, before the form's change check reads it.
+                  changeRows(
+                    rows.map((item) =>
+                      item.key === row.key ? { ...item, currencyCode: event.target.value } : item,
+                    ),
+                  )
+                }
+                aria-invalid={currencyError ? true : undefined}
+                aria-describedby={currencyError ? `${ids.currency}-error` : undefined}
+              >
+                {currencies.map((currency) => (
+                  <option key={currency.code} value={currency.code}>
+                    {t('currency.option', {
+                      name: currencyName(currency),
+                      code: currency.code,
+                      symbol: currency.symbol,
+                    })}
+                  </option>
+                ))}
+              </select>
+              <FieldError id={`${ids.currency}-error`} error={currencyError} />
             </div>
+            <AmountFields
+              errors={{
+                amount: errors[`categories[${index}].amount`],
+                exchangeRate: errors[`categories[${index}].exchangeRate`],
+              }}
+              currencyCode={code}
+              rateTo={rateTo}
+              baseDecimals={amountDecimals}
+              initial={row}
+              labels={{
+                amount: t('budget.amount', { n, code }),
+                rate: t('budget.rate', { n, from: code, to: base.code }),
+                base: t('budget.baseAmount', { n, code: base.code }),
+              }}
+            />
+            {/* Keeps one rate per line, in order: none in the base currency. */}
+            {rateTo === null && <input type="hidden" name="exchangeRate" value="" />}
             <button
               type="button"
               className={page.linkButton}
@@ -148,9 +186,7 @@ export function BudgetCategoryFields({
       <div>
         <button
           type="button"
-          onClick={() =>
-            changeRows([...rows, { key: crypto.randomUUID(), categoryId: '', type: 'OUTFLOW', amount: '' }])
-          }
+          onClick={() => changeRows([...rows, { key: crypto.randomUUID(), ...newLine(base) }])}
         >
           <Icon name="plus" />
           {t('budget.addCategory')}

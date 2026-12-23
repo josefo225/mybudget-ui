@@ -1,6 +1,20 @@
 import { baseCurrencySetting, currencies, jsonResponse, mockApiRequests, type ApiRequest } from './api.ts'
+
+const crc = currencies[0]
 import { testTree } from './categories.ts'
 import type { Budget, BudgetProgress } from '../budgets/types.ts'
+
+/** A money out line of the test budget, in the base currency (CRC). */
+function line(id: number, name: string, amount: string): Budget['categories'][number] {
+  return {
+    category: { id, name },
+    type: 'OUTFLOW',
+    currency: crc,
+    amount,
+    exchangeRate: '1.000000',
+    baseAmount: amount,
+  }
+}
 
 /** The test budget: monthly, open, money out for Food (500) and Furniture (150) of the test category tree. */
 export function testBudget(fields: Partial<Budget> = {}): Budget {
@@ -13,10 +27,7 @@ export function testBudget(fields: Partial<Budget> = {}): Budget {
     totalInflow: '0.0000',
     totalOutflow: '650.0000',
     balance: '-650.0000',
-    categories: [
-      { category: { id: 1, name: 'Food' }, type: 'OUTFLOW', amount: '500.0000' },
-      { category: { id: 4, name: 'Furniture' }, type: 'OUTFLOW', amount: '150.0000' },
-    ],
+    categories: [line(1, 'Food', '500.0000'), line(4, 'Furniture', '150.0000')],
     ...fields,
   }
 }
@@ -36,6 +47,8 @@ export function testProgress(startDate: string, fields: Partial<BudgetProgress> 
       {
         category: { id: 1, name: 'Food' },
         type: 'OUTFLOW',
+        currency: crc,
+        amount: '500.0000',
         planned: '500.0000',
         actual: '520.0000',
         remaining: '-20.0000',
@@ -44,6 +57,8 @@ export function testProgress(startDate: string, fields: Partial<BudgetProgress> 
       {
         category: { id: 4, name: 'Furniture' },
         type: 'OUTFLOW',
+        currency: crc,
+        amount: '150.0000',
         planned: '150.0000',
         actual: '40.0000',
         remaining: '110.0000',
