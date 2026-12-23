@@ -31,6 +31,9 @@ export const api = {
     requestJson<T>('PUT', path, body, options),
   patch: <T>(path: string, body: unknown, options?: RequestOptions) =>
     requestJson<T>('PATCH', path, body, options),
+  /** Sends a file upload (`multipart/form-data`): the browser sets its Content-Type with the boundary. */
+  upload: <T>(path: string, body: FormData, options?: RequestOptions) =>
+    requestJson<T>('POST', path, body, options),
   delete: async (path: string, options?: RequestOptions): Promise<void> => {
     await request('DELETE', path, undefined, options)
   },
@@ -88,7 +91,8 @@ async function send(
   if (accessToken) {
     headers.Authorization = `Bearer ${accessToken}`
   }
-  if (body !== undefined) {
+  const upload = body instanceof FormData
+  if (body !== undefined && !upload) {
     headers['Content-Type'] = 'application/json'
   }
   if (idempotencyKey) {
@@ -98,7 +102,7 @@ async function send(
     const response = await fetch(buildUrl(path, query), {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: upload || body === undefined ? body : JSON.stringify(body),
       signal,
     })
     return { response, requestId }

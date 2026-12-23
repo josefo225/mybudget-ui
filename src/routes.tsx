@@ -24,6 +24,8 @@ import { newBudgetAction, newBudgetLoader } from './budgets/newBudgetRoute.ts'
 import { NewBudgetPage } from './budgets/NewBudgetPage.tsx'
 import { BaseCurrencyPage } from './configuration/BaseCurrencyPage.tsx'
 import { requireBaseCurrency } from './configuration/requireBaseCurrency.ts'
+import { importAction, importLoader } from './imports/importRoute.ts'
+import { ImportPage } from './imports/ImportPage.tsx'
 import { dueAction, dueLoader } from './recurring/dueRoute.ts'
 import { DuePage } from './recurring/DuePage.tsx'
 import { newRuleAction, newRuleLoader } from './recurring/newRuleRoute.ts'
@@ -85,6 +87,12 @@ export const routes: RouteObject[] = [
             element: <NewAccountPage />,
           },
           { path: 'accounts/:id', loader: accountLoader, action: accountAction, element: <AccountPage /> },
+          {
+            path: 'accounts/:id/import',
+            loader: importLoader,
+            action: importAction,
+            element: <ImportPage />,
+          },
           {
             path: 'accounts/:id/transactions',
             loader: accountTransactionsLoader,

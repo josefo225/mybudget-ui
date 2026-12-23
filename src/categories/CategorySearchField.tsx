@@ -20,13 +20,17 @@ type CategorySearchFieldProps = {
   error: ApiFieldError | undefined
   /** Called with the category chosen (null when none) as the text changes. */
   onChoose?: (id: number | null) => void
+  /** The hidden fields' names, when a form has several of these (one per row). */
+  names?: { id: string; name: string }
 }
+
+const DEFAULT_NAMES = { id: 'categoryId', name: 'categoryName' }
 
 /**
  * A category, searched by typing: the browser suggests the categories whose text contains what
  * was typed ("groc" → "Food › Groceries"). Only a suggestion picked as it is chooses one; other
  * text is refused before sending. The chosen id goes in `categoryId`, and its own name in
- * `categoryName`.
+ * `categoryName` (or the `names` given).
  */
 export function CategorySearchField({
   label,
@@ -36,6 +40,7 @@ export function CategorySearchField({
   required,
   error,
   onChoose,
+  names = DEFAULT_NAMES,
 }: CategorySearchFieldProps) {
   const ids = { input: useId(), list: useId(), hint: useId(), error: useId() }
   const refs = { id: useRef<HTMLInputElement>(null), name: useRef<HTMLInputElement>(null) }
@@ -77,8 +82,8 @@ export function CategorySearchField({
           </option>
         ))}
       </datalist>
-      <input ref={refs.id} type="hidden" name="categoryId" defaultValue={start ? String(start.id) : ''} />
-      <input ref={refs.name} type="hidden" name="categoryName" defaultValue={start?.name ?? ''} />
+      <input ref={refs.id} type="hidden" name={names.id} defaultValue={start ? String(start.id) : ''} />
+      <input ref={refs.name} type="hidden" name={names.name} defaultValue={start?.name ?? ''} />
       {hint && (
         <p id={ids.hint} className={page.hint}>
           {hint}

@@ -11,12 +11,27 @@ const MESSAGES: [string, MessageKey][] = [
   ['transferDeleted', 'transfer.deletedMessage'],
 ]
 
-/** "Transaction created." and the like, after saving or deleting returned to the list. */
+/** "Transaction created." and the like, after saving, deleting or importing returned to the list. */
 export function ListMessages() {
   const [searchParams] = useSearchParams()
-  return MESSAGES.filter(([name]) => searchParams.has(name)).map(([name, key]) => (
-    <output key={name} className={page.saved}>
-      {t(key)}
-    </output>
-  ))
+  const count = (name: string) => Number(searchParams.get(name) ?? 0)
+  return (
+    <>
+      {MESSAGES.filter(([name]) => searchParams.has(name)).map(([name, key]) => (
+        <output key={name} className={page.saved}>
+          {t(key)}
+        </output>
+      ))}
+      {/* After an import (see importAction): what the backend did with the confirmed rows. */}
+      {searchParams.has('imported') && (
+        <output className={page.saved}>
+          {t('import.doneMessage', {
+            created: count('created'),
+            matched: count('matched'),
+            skipped: count('skipped'),
+          })}
+        </output>
+      )}
+    </>
+  )
 }

@@ -71,6 +71,10 @@ export function AccountTransactionsPage() {
               <Icon name="transfer" size={20} />
               {t('transfers.new')}
             </Link>
+            <Link to={`/accounts/${account.id}/import`} className={page.linkButton}>
+              <Icon name="upload" size={20} />
+              {t('import.link')}
+            </Link>
           </>
         )}
       </div>

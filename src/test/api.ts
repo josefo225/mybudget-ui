@@ -17,6 +17,7 @@ export function mockApi(answer: (url: URL) => unknown) {
     .mockImplementation(async (input) => jsonResponse(200, answer(new URL(String(input)))))
 }
 
+/** A request the fake backend saw: a JSON body parsed, a file upload as its FormData. */
 export type ApiRequest = { method: string; url: URL; headers: Headers; body: unknown }
 
 /**
@@ -26,7 +27,12 @@ export type ApiRequest = { method: string; url: URL; headers: Headers; body: unk
 export function mockApiRequests(answer: (request: ApiRequest) => unknown) {
   const requests: ApiRequest[] = []
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
-    const body: unknown = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
+    const body: unknown =
+      typeof init?.body === 'string'
+        ? JSON.parse(init.body)
+        : init?.body instanceof FormData
+          ? init.body
+          : undefined
     const request = {
       method: init?.method ?? 'GET',
       url: new URL(String(input)),
