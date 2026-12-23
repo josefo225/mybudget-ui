@@ -27,6 +27,8 @@ import { requireBaseCurrency } from './configuration/requireBaseCurrency.ts'
 import { importAction, importLoader } from './imports/importRoute.ts'
 import { ImportPage } from './imports/ImportPage.tsx'
 import { dueAction, dueLoader } from './recurring/dueRoute.ts'
+import { expensesLoader } from './reports/expensesLoader.ts'
+import { ExpensesPage } from './reports/ExpensesPage.tsx'
 import { DuePage } from './recurring/DuePage.tsx'
 import { newRuleAction, newRuleLoader } from './recurring/newRuleRoute.ts'
 import { NewRulePage } from './recurring/NewRulePage.tsx'
@@ -166,6 +168,7 @@ export const routes: RouteObject[] = [
             action: transferAction,
             element: <TransferPage />,
           },
+          { path: 'reports/expenses', loader: expensesLoader, element: <ExpensesPage /> },
           { path: 'settings', loader: settingsLoader, action: settingsAction, element: <SettingsPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],

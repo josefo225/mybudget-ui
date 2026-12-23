@@ -75,6 +75,17 @@ const ICONS = {
     </>
   ),
   forward: <path d="M5 6l6 6-6 6M13 6l6 6-6 6" />,
+  report: (
+    <>
+      <rect x="4" y="12" width="4" height="8" rx="1" {...DUO} />
+      <rect x="10" y="7" width="4" height="13" rx="1" {...DUO} />
+      <rect x="16" y="4" width="4" height="16" rx="1" {...DUO} />
+      <path d="M3 20.5h18" />
+      <rect x="4" y="12" width="4" height="8" rx="1" />
+      <rect x="10" y="7" width="4" height="13" rx="1" />
+      <rect x="16" y="4" width="4" height="16" rx="1" />
+    </>
+  ),
   budget: (
     <>
       <path d="M11 5a8 8 0 1 0 8 8h-8z" {...DUO} />
