@@ -41,8 +41,12 @@ export function BudgetPage() {
       <dl className={page.details}>
         <dt>{t('budget.period')}</dt>
         <dd>{t(PERIOD_LABELS[budget.period])}</dd>
-        <dt>{t('budget.total')}</dt>
-        <dd>{formatAmount(budget.total, base)}</dd>
+        <dt>{t('budget.totalInflow')}</dt>
+        <dd>{formatAmount(budget.totalInflow, base)}</dd>
+        <dt>{t('budget.totalOutflow')}</dt>
+        <dd>{formatAmount(budget.totalOutflow, base)}</dd>
+        <dt>{t('budget.balance')}</dt>
+        <dd>{formatAmount(budget.balance, base)}</dd>
         <dt>{t('budget.status')}</dt>
         <dd>
           {budget.active ? (

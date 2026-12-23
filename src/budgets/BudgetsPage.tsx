@@ -57,7 +57,13 @@ export function BudgetsPage() {
                     defaultProperty={DEFAULT_SORT}
                   />
                   <th scope="col" className={listStyles.numeric}>
-                    {t('budgets.column.total')}
+                    {t('budgets.column.inflow')}
+                  </th>
+                  <th scope="col" className={listStyles.numeric}>
+                    {t('budgets.column.outflow')}
+                  </th>
+                  <th scope="col" className={listStyles.numeric}>
+                    {t('budgets.column.balance')}
                   </th>
                   <th scope="col">{t('budgets.column.status')}</th>
                 </tr>
@@ -71,7 +77,9 @@ export function BudgetsPage() {
                       </Link>
                     </td>
                     <td>{t(PERIOD_LABELS[budget.period])}</td>
-                    <td className={listStyles.numeric}>{formatAmount(budget.total, base)}</td>
+                    <td className={listStyles.numeric}>{formatAmount(budget.totalInflow, base)}</td>
+                    <td className={listStyles.numeric}>{formatAmount(budget.totalOutflow, base)}</td>
+                    <td className={listStyles.numeric}>{formatAmount(budget.balance, base)}</td>
                     <td>
                       {budget.active ? (
                         <Badge tone="success">{t('budgets.open')}</Badge>

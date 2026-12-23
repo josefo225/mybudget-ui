@@ -36,11 +36,11 @@ describe('edit budget page', () => {
 
     expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/budgets/1')
-    expect(screen.getByRole('table', { name: 'Progress' })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Money out' })).toBeInTheDocument()
     expect(sent(requests, 'PUT')[0].body).toEqual({
       name: 'Home',
       period: 'MONTHLY',
-      categories: [{ categoryId: 1, amount: '500.0000' }],
+      categories: [{ categoryId: 1, type: 'OUTFLOW', amount: '500.0000' }],
       version: 0,
     })
   })
@@ -72,15 +72,39 @@ describe('edit budget page', () => {
     expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
     expect(sent(requests, 'PUT')[0].body).toMatchObject({
       categories: [
-        { categoryId: 1, amount: '500.0000' },
-        { categoryId: 3, amount: '150.0000' },
+        { categoryId: 1, type: 'OUTFLOW', amount: '500.0000' },
+        { categoryId: 3, type: 'OUTFLOW', amount: '150.0000' },
+      ],
+    })
+  })
+
+  it('changes a line to money in', async () => {
+    const requests = mockBudgetBackend()
+    const user = userEvent.setup()
+    await renderAt('/budgets/1/edit')
+
+    const type = await screen.findByRole('combobox', { name: 'Type 2' })
+    expect(type).toHaveValue('OUTFLOW')
+    const save = screen.getByRole('button', { name: 'Save changes' })
+    expect(save).toBeDisabled()
+    await user.selectOptions(type, 'Money in')
+    expect(save).toBeEnabled()
+    await user.click(save)
+
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
+    expect(sent(requests, 'PUT')[0].body).toMatchObject({
+      categories: [
+        { categoryId: 1, type: 'OUTFLOW', amount: '500.0000' },
+        { categoryId: 4, type: 'INFLOW', amount: '150.0000' },
       ],
     })
   })
 
   it('keeps a closed category that is still in the budget', async () => {
     mockBudgetBackend({
-      budget: testBudget({ categories: [{ category: { id: 7, name: 'Old' }, amount: '10.0000' }] }),
+      budget: testBudget({
+        categories: [{ category: { id: 7, name: 'Old' }, type: 'OUTFLOW', amount: '10.0000' }],
+      }),
     })
     await renderAt('/budgets/1/edit')
 

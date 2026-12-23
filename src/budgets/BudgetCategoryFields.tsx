@@ -9,11 +9,13 @@ import page from '../components/Page.module.css'
 import type { Currency } from '../currencies/types.ts'
 import { t } from '../i18n/t.ts'
 import { DecimalInput } from '../money/DecimalInput.tsx'
+import type { Flow } from '../money/types.ts'
 import { overlaps, type CategoryChoice } from './choices.ts'
+import { FLOW_LABELS, FLOWS } from './period.ts'
 import styles from './BudgetCategoryFields.module.css'
 
-/** A category line as the form starts it: the saved category id and amount ("" for a new line). */
-export type BudgetLine = { categoryId: string; amount: string }
+/** A category line as the form starts it: the saved category id, type and amount ("" for a new line). */
+export type BudgetLine = { categoryId: string; type: Flow; amount: string }
 
 type Row = BudgetLine & { key: string }
 
@@ -29,8 +31,8 @@ type BudgetCategoryFieldsProps = {
 }
 
 /**
- * The budget's lines: a category (searched by typing) and its planned amount each, added and
- * removed freely. A category chosen in one line is not suggested in the others, nor are its
+ * The budget's lines: a category (searched by typing), money in or out and its planned amount
+ * each, added and removed freely. A category chosen in one line is not suggested in the others, nor are its
  * ancestors and descendants (it already covers them); the API checks it again.
  */
 export function BudgetCategoryFields({
@@ -66,8 +68,9 @@ export function BudgetCategoryFields({
       <FieldError id={`${id}-categories`} error={errors.categories} />
       {rows.map((row, index) => {
         const n = index + 1
-        const ids = { amount: `${id}-amount-${row.key}` }
+        const ids = { type: `${id}-type-${row.key}`, amount: `${id}-amount-${row.key}` }
         const categoryError = errors[`categories[${index}].categoryId`]
+        const typeError = errors[`categories[${index}].type`]
         const amountError = errors[`categories[${index}].amount`]
         const taken = chosenElsewhere(row)
         return (
@@ -99,6 +102,23 @@ export function BudgetCategoryFields({
                 )
               }
             />
+            <div className={`${page.field} ${styles.type}`}>
+              <label htmlFor={ids.type}>{t('budget.type', { n })}</label>
+              <select
+                id={ids.type}
+                name="type"
+                defaultValue={row.type}
+                aria-invalid={typeError ? true : undefined}
+                aria-describedby={typeError ? `${ids.type}-error` : undefined}
+              >
+                {FLOWS.map((flow) => (
+                  <option key={flow} value={flow}>
+                    {t(FLOW_LABELS[flow])}
+                  </option>
+                ))}
+              </select>
+              <FieldError id={`${ids.type}-error`} error={typeError} />
+            </div>
             <div className={page.field}>
               <label htmlFor={ids.amount}>{t('budget.amount', { n, code: base.code })}</label>
               <DecimalInput
@@ -128,7 +148,9 @@ export function BudgetCategoryFields({
       <div>
         <button
           type="button"
-          onClick={() => changeRows([...rows, { key: crypto.randomUUID(), categoryId: '', amount: '' }])}
+          onClick={() =>
+            changeRows([...rows, { key: crypto.randomUUID(), categoryId: '', type: 'OUTFLOW', amount: '' }])
+          }
         >
           <Icon name="plus" />
           {t('budget.addCategory')}

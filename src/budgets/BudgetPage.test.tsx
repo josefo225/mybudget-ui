@@ -7,7 +7,7 @@ import { formatAmount, todayIso } from '../money/format.ts'
 import { routes } from '../routes.tsx'
 import { asShown, currencies, type ApiRequest } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
-import { mockBudgetBackend } from '../test/budgets.ts'
+import { mockBudgetBackend, testProgress } from '../test/budgets.ts'
 import { suggestedStart } from './period.ts'
 
 const crc = currencies[0]
@@ -32,8 +32,10 @@ describe('budget page', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Home' })).toBeInTheDocument()
     const details = screen.getAllByRole('definition')
     expect(details[0]).toHaveTextContent('Monthly')
-    expect(details[1]).toHaveTextContent(shown('650.0000'))
-    expect(details[2]).toHaveTextContent('Open')
+    expect(details[1]).toHaveTextContent(shown('0.0000'))
+    expect(details[2]).toHaveTextContent(shown('650.0000'))
+    expect(details[3]).toHaveTextContent(shown('-650.0000'))
+    expect(details[4]).toHaveTextContent('Open')
     expect(screen.getByRole('link', { name: 'Edit budget' })).toHaveAttribute('href', '/budgets/1/edit')
     expect(screen.queryByRole('button', { name: 'Save changes' })).not.toBeInTheDocument()
     const start = suggestedStart('MONTHLY', todayIso())
@@ -42,7 +44,8 @@ describe('budget page', () => {
     )
     expect(screen.getByLabelText('Start date')).toHaveValue(start)
 
-    const table = screen.getByRole('table', { name: 'Progress' })
+    const table = screen.getByRole('table', { name: 'Money out' })
+    expect(within(table).getByRole('columnheader', { name: 'Spent' })).toBeInTheDocument()
     const food = within(table).getByRole('row', { name: /Food/ })
     expect(food).toHaveTextContent(shown('520.0000'))
     expect(food).toHaveTextContent(shown('-20.0000'))
@@ -50,6 +53,47 @@ describe('budget page', () => {
     const total = within(table).getByRole('row', { name: /Total/ })
     expect(total).toHaveTextContent(shown('560.0000'))
     expect(total).toHaveTextContent('Under budget')
+    expect(screen.queryByRole('table', { name: 'Money in' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/Actual balance/)).not.toBeInTheDocument()
+  })
+
+  it('shows money in apart, with its own status texts, and the balance', async () => {
+    mockBudgetBackend({
+      progress: (startDate) =>
+        testProgress(startDate, {
+          inflow: { planned: '2000.0000', actual: '2100.0000', remaining: '-100.0000', status: 'OVER' },
+          balance: { planned: '1350.0000', actual: '1540.0000' },
+          categories: [
+            ...testProgress(startDate).categories,
+            {
+              category: { id: 8, name: 'Salary' },
+              type: 'INFLOW',
+              planned: '2000.0000',
+              actual: '2100.0000',
+              remaining: '-100.0000',
+              status: 'OVER',
+            },
+          ],
+        }),
+    })
+
+    await renderAt('/budgets/1')
+
+    const moneyIn = await screen.findByRole('table', { name: 'Money in' })
+    expect(within(moneyIn).getByRole('columnheader', { name: 'Received' })).toBeInTheDocument()
+    expect(within(moneyIn).getAllByRole('row')).toHaveLength(3)
+    const salary = within(moneyIn).getByRole('row', { name: /Salary/ })
+    expect(salary).toHaveTextContent(shown('2100.0000'))
+    expect(salary).toHaveTextContent('Above plan')
+    expect(within(moneyIn).getByRole('row', { name: /Total/ })).toHaveTextContent('Above plan')
+    const moneyOut = screen.getByRole('table', { name: 'Money out' })
+    expect(within(moneyOut).queryByRole('row', { name: /Salary/ })).not.toBeInTheDocument()
+    expect(screen.getByText('Planned balance (in − out)').nextElementSibling).toHaveTextContent(
+      shown('1350.0000'),
+    )
+    expect(screen.getByText('Actual balance (in − out)').nextElementSibling).toHaveTextContent(
+      shown('1540.0000'),
+    )
   })
 
   it('checks another period, with planned transactions when asked, keeping the start date', async () => {
@@ -57,7 +101,7 @@ describe('budget page', () => {
     const user = userEvent.setup()
     const router = await renderAt('/budgets/1?startDate=2026-12-15')
 
-    await screen.findByRole('table', { name: 'Progress' })
+    await screen.findByRole('table', { name: 'Money out' })
     expect(progressRequests(requests)[0].url.searchParams.get('startDate')).toBe('2026-12-15')
     await user.click(screen.getByRole('checkbox', { name: 'Include planned transactions' }))
 

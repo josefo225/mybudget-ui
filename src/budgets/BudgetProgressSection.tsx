@@ -7,8 +7,9 @@ import page from '../components/Page.module.css'
 import type { Currency } from '../currencies/types.ts'
 import { t } from '../i18n/t.ts'
 import { formatAmount, formatDate } from '../money/format.ts'
-import { STATUS_LABELS, STATUS_TONES } from './period.ts'
-import type { BudgetProgress, BudgetStatus } from './types.ts'
+import type { Flow } from '../money/types.ts'
+import { FLOW_LABELS, STATUS_LABELS, STATUS_TONES } from './period.ts'
+import type { BudgetCategoryProgress, BudgetFlowTotal, BudgetProgress, BudgetStatus } from './types.ts'
 
 type BudgetProgressSectionProps = {
   progress: BudgetProgress
@@ -16,8 +17,9 @@ type BudgetProgressSectionProps = {
 }
 
 /**
- * The budget checked for a period: the start date and "include planned" live in the URL, and
- * each category shows what the backend calculated (planned, spent, remaining and its status).
+ * The budget checked for a period: the start date and "include planned" live in the URL. Money in
+ * and money out are separate tables (each one only when the budget has such categories), with what
+ * the backend calculated (planned, actual, remaining and the status), then the balance.
  */
 export function BudgetProgressSection({ progress, base }: BudgetProgressSectionProps) {
   const [searchParams] = useSearchParams()
@@ -59,53 +61,85 @@ export function BudgetProgressSection({ progress, base }: BudgetProgressSectionP
         })}{' '}
         {t('budget.progress.hint', { code: base.code })}
       </p>
-      <div className={listStyles.tableScroll}>
-        <table aria-label={t('budget.progress.title')}>
-          <thead>
-            <tr>
-              <th scope="col">{t('budget.progress.column.category')}</th>
-              <th scope="col" className={listStyles.numeric}>
-                {t('budget.progress.column.planned')}
-              </th>
-              <th scope="col" className={listStyles.numeric}>
-                {t('budget.progress.column.spent')}
-              </th>
-              <th scope="col" className={listStyles.numeric}>
-                {t('budget.progress.column.remaining')}
-              </th>
-              <th scope="col">{t('budget.progress.column.status')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {progress.categories.map((line) => (
-              <tr key={line.category.id}>
-                <th scope="row">{line.category.name}</th>
-                <td className={listStyles.numeric}>{money(line.planned)}</td>
-                <td className={listStyles.numeric}>{money(line.spent)}</td>
-                <td className={listStyles.numeric}>{money(line.remaining)}</td>
-                <td>
-                  <StatusBadge status={line.status} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">{t('budget.progress.total')}</th>
-              <td className={listStyles.numeric}>{money(progress.planned)}</td>
-              <td className={listStyles.numeric}>{money(progress.spent)}</td>
-              <td className={listStyles.numeric}>{money(progress.remaining)}</td>
-              <td>
-                <StatusBadge status={progress.status} />
-              </td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
+      {progress.inflow && (
+        <FlowTable type="INFLOW" total={progress.inflow} categories={progress.categories} base={base} />
+      )}
+      {progress.outflow && (
+        <FlowTable type="OUTFLOW" total={progress.outflow} categories={progress.categories} base={base} />
+      )}
+      {progress.inflow && progress.outflow && (
+        <dl className={page.details}>
+          <dt>{t('budget.progress.balancePlanned')}</dt>
+          <dd>{money(progress.balance.planned)}</dd>
+          <dt>{t('budget.progress.balanceActual')}</dt>
+          <dd>{money(progress.balance.actual)}</dd>
+        </dl>
+      )}
     </section>
   )
 }
 
-function StatusBadge({ status }: { status: BudgetStatus }) {
-  return <Badge tone={STATUS_TONES[status]}>{t(STATUS_LABELS[status])}</Badge>
+type FlowTableProps = {
+  type: Flow
+  total: BudgetFlowTotal
+  /** All the budget's categories: the table shows those of its type. */
+  categories: BudgetCategoryProgress[]
+  base: Currency
+}
+
+/** The money in (or money out) categories with their progress and the backend's total for them. */
+function FlowTable({ type, total, categories, base }: FlowTableProps) {
+  const money = (amount: string) => formatAmount(amount, base)
+  const title = t(FLOW_LABELS[type])
+  return (
+    <div className={listStyles.tableScroll}>
+      <table aria-label={title}>
+        <thead>
+          <tr>
+            <th scope="col">{title}</th>
+            <th scope="col" className={listStyles.numeric}>
+              {t('budget.progress.column.planned')}
+            </th>
+            <th scope="col" className={listStyles.numeric}>
+              {t(type === 'INFLOW' ? 'budget.progress.column.received' : 'budget.progress.column.spent')}
+            </th>
+            <th scope="col" className={listStyles.numeric}>
+              {t('budget.progress.column.remaining')}
+            </th>
+            <th scope="col">{t('budget.progress.column.status')}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {categories
+            .filter((line) => line.type === type)
+            .map((line) => (
+              <tr key={line.category.id}>
+                <th scope="row">{line.category.name}</th>
+                <td className={listStyles.numeric}>{money(line.planned)}</td>
+                <td className={listStyles.numeric}>{money(line.actual)}</td>
+                <td className={listStyles.numeric}>{money(line.remaining)}</td>
+                <td>
+                  <StatusBadge type={type} status={line.status} />
+                </td>
+              </tr>
+            ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">{t('budget.progress.total')}</th>
+            <td className={listStyles.numeric}>{money(total.planned)}</td>
+            <td className={listStyles.numeric}>{money(total.actual)}</td>
+            <td className={listStyles.numeric}>{money(total.remaining)}</td>
+            <td>
+              <StatusBadge type={type} status={total.status} />
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  )
+}
+
+function StatusBadge({ type, status }: { type: Flow; status: BudgetStatus }) {
+  return <Badge tone={STATUS_TONES[type][status]}>{t(STATUS_LABELS[type][status])}</Badge>
 }

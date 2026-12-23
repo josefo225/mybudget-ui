@@ -11,9 +11,17 @@ import type { budgetEditAction, budgetEditLoader } from './budgetEditRoute.ts'
 import { budgetBody } from './budgetForm.ts'
 import { BudgetFields } from './BudgetFields.tsx'
 
-/** The values compared to tell a change: name, period and each line's category and amount. */
-function valuesKey(name: string, period: string, lines: { categoryId: number | null; amount: string }[]) {
-  return JSON.stringify([name, period, lines.map(({ categoryId, amount }) => [categoryId, amount])])
+/** The values compared to tell a change: name, period and each line's category, type and amount. */
+function valuesKey(
+  name: string,
+  period: string,
+  lines: { categoryId: number | null; type: string; amount: string }[],
+) {
+  return JSON.stringify([
+    name,
+    period,
+    lines.map(({ categoryId, type, amount }) => [categoryId, type, amount]),
+  ])
 }
 
 /**
@@ -25,7 +33,11 @@ export function BudgetEditPage() {
   const result = useActionData<typeof budgetEditAction>()
   const navigation = useNavigation()
   const formRef = useRef<HTMLFormElement>(null)
-  const lines = budget.categories.map(({ category, amount }) => ({ categoryId: category.id, amount }))
+  const lines = budget.categories.map(({ category, type, amount }) => ({
+    categoryId: category.id,
+    type,
+    amount,
+  }))
   // The saved values as text, since a reload gives new objects.
   const savedValues = valuesKey(budget.name, budget.period, lines)
   const savedKey = `${budget.version}:${savedValues}`
@@ -64,7 +76,11 @@ export function BudgetEditPage() {
           initial={{
             name: budget.name,
             period: budget.period,
-            lines: lines.map(({ categoryId, amount }) => ({ categoryId: String(categoryId), amount })),
+            lines: lines.map(({ categoryId, type, amount }) => ({
+              categoryId: String(categoryId),
+              type,
+              amount,
+            })),
           }}
           onLinesChange={checkChanged}
         />

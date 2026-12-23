@@ -50,6 +50,8 @@ describe('new budget page', () => {
     await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Groceries plan')
     await user.selectOptions(screen.getByRole('combobox', { name: 'Period' }), 'WEEKLY')
     await user.type(screen.getByRole('combobox', { name: 'Category 1' }), 'Food › Groceries')
+    expect(screen.getByRole('combobox', { name: 'Type 1' })).toHaveValue('OUTFLOW')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Type 1' }), 'Money in')
     await user.type(screen.getByRole('textbox', { name: 'Planned amount 1 (CRC)' }), '1500.5')
     await user.click(screen.getByRole('button', { name: 'Add category' }))
     await user.type(screen.getByRole('combobox', { name: 'Category 2' }), 'Home › Furniture › Room › Bed')
@@ -62,8 +64,8 @@ describe('new budget page', () => {
       name: 'Groceries plan',
       period: 'WEEKLY',
       categories: [
-        { categoryId: 2, amount: '1500.5' },
-        { categoryId: 6, amount: '200' },
+        { categoryId: 2, type: 'INFLOW', amount: '1500.5' },
+        { categoryId: 6, type: 'OUTFLOW', amount: '200' },
       ],
     })
   })

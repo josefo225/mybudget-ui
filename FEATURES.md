@@ -205,10 +205,14 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       navigation): this month by default, the account filter, "Include planned transactions" and
       "Include closed accounts" (be-mybudget's `includeInactive`; closed accounts are left out
       by default and offered in the account filter only when included).
-- [ ] **Budget money in** (needs be-mybudget's feature *Budget money in*): budget categories get
+- [x] **Budget money in** (needs be-mybudget's feature *Budget money in*): budget categories get
       a type (money in or money out); the budget shows planned and actual totals for money in,
       money out and the balance; each category's progress is colored by its type (going over is
       good for money in). The budget pages break against that backend until this is done.
+      Done: a Money in / Money out select per category line; the list and the budget page show
+      the planned money in, money out and balance; the progress has a Money in and a Money out
+      table (each only when the budget has such lines) and the balance below; money in says
+      "Below / On / Above plan", with its colors reversed.
 - [ ] **Remembered texts** (needs the backend's feature, be-mybudget *Remembered texts*): manage
       the bank texts the user saved as a description and category; the import uses them.
 - [ ] **Import tests through the page:** Vitest 5.1 can't read a jsdom 31 file into the router's

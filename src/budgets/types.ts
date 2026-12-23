@@ -1,15 +1,18 @@
+import type { Flow } from '../money/types.ts'
+
 /** How long a budget's period lasts from the start date the user picks. */
 export type BudgetPeriod = 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 
-/** Where a budget (or one of its categories) stands for the period checked. */
+/** Where a budget (or one of its categories) stands against the planned amount. */
 export type BudgetStatus = 'UNDER' | 'AT' | 'OVER'
 
 /** The category a budget line is for, as the API names it. */
 type BudgetCategoryRef = { id: number; name: string }
 
-/** One line of a budget: a category and its planned amount (in the base currency). */
+/** One line of a budget: a category, money to receive (`INFLOW`) or to spend, and its planned amount. */
 export type BudgetCategory = {
   category: BudgetCategoryRef
+  type: Flow
   amount: string
 }
 
@@ -20,18 +23,29 @@ export type Budget = {
   period: BudgetPeriod
   active: boolean
   version: number
-  /** The sum of the planned amounts, calculated by the backend. */
-  total: string
+  /** The planned money in, money out and what should be left (in − out), calculated by the backend. */
+  totalInflow: string
+  totalOutflow: string
+  balance: string
   categories: BudgetCategory[]
 }
 
 /** One category's progress (`GET /budgets/{id}/progress`). */
 export type BudgetCategoryProgress = {
   category: BudgetCategoryRef
+  type: Flow
   planned: string
-  /** Outflows minus inflows: negative after refunds. */
-  spent: string
-  /** Negative when over budget. */
+  /** What was spent (`OUTFLOW`) or received (`INFLOW`), net: it can be negative. */
+  actual: string
+  /** Negative when over the planned amount. */
+  remaining: string
+  status: BudgetStatus
+}
+
+/** The money in or money out total of a budget's progress. */
+export type BudgetFlowTotal = {
+  planned: string
+  actual: string
   remaining: string
   status: BudgetStatus
 }
@@ -43,9 +57,10 @@ export type BudgetProgress = {
   period: BudgetPeriod
   startDate: string
   endDate: string
-  planned: string
-  spent: string
-  remaining: string
-  status: BudgetStatus
+  /** Null when the budget has no categories of that type. */
+  inflow: BudgetFlowTotal | null
+  outflow: BudgetFlowTotal | null
+  /** What should be left and what is left (in − out). */
+  balance: { planned: string; actual: string }
   categories: BudgetCategoryProgress[]
 }
