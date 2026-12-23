@@ -33,6 +33,13 @@ type AmountFieldsProps = {
    * hint that says so. Required with the decimal hint by default.
    */
   optionalAmountHint?: string
+  /** Other labels for the three fields (e.g. numbered, when a form has several lines of them). */
+  labels?: { amount: string; rate: string; base: string }
+  /**
+   * The hints as the fields' tooltips (their `title`, which screen readers also read) instead of text
+   * under them: for forms with many lines of these fields.
+   */
+  hintsAsTooltips?: boolean
 }
 
 /** The id of a field's error message, from the field's own id. */
@@ -55,6 +62,12 @@ export function AmountFields({
   baseDecimals,
   initial = {},
   optionalAmountHint,
+  hintsAsTooltips = false,
+  labels = {
+    amount: t('transaction.amountIn', { code: currencyCode }),
+    rate: t('transaction.rate', { from: currencyCode, to: rateTo ?? '' }),
+    base: t('transaction.baseAmountIn', { code: rateTo ?? '' }),
+  },
 }: AmountFieldsProps) {
   const ids = { amount: useId(), amountHint: useId(), rate: useId(), base: useId(), baseHint: useId() }
   const refs = {
@@ -80,10 +93,16 @@ export function AmountFields({
     }
   }
 
+  const hints = {
+    amount: optionalAmountHint ?? t('money.decimalHint'),
+    base: rateTo ? t('transaction.baseAmountHint', { from: currencyCode, to: rateTo }) : '',
+  }
+  const errorOnly = (id: string, field: string) => (errors[field] ? errorId(id) : undefined)
+
   return (
     <>
       <div className={page.field}>
-        <label htmlFor={ids.amount}>{t('transaction.amountIn', { code: currencyCode })}</label>
+        <label htmlFor={ids.amount}>{labels.amount}</label>
         <DecimalInput
           ref={refs.amount}
           id={ids.amount}
@@ -93,17 +112,24 @@ export function AmountFields({
           defaultValue={initial.amount}
           onChange={fillBase}
           aria-invalid={errors.amount ? true : undefined}
-          aria-describedby={described(ids.amount, 'amount', ids.amountHint)}
+          title={hintsAsTooltips ? hints.amount : undefined}
+          aria-describedby={
+            hintsAsTooltips
+              ? errorOnly(ids.amount, 'amount')
+              : described(ids.amount, 'amount', ids.amountHint)
+          }
         />
-        <p id={ids.amountHint} className={page.hint}>
-          {optionalAmountHint ?? t('money.decimalHint')}
-        </p>
+        {!hintsAsTooltips && (
+          <p id={ids.amountHint} className={page.hint}>
+            {hints.amount}
+          </p>
+        )}
         <FieldError id={errorId(ids.amount)} error={errors.amount} />
       </div>
       {rateTo && (
         <div className={page.fieldPair}>
           <div className={page.field}>
-            <label htmlFor={ids.rate}>{t('transaction.rate', { from: currencyCode, to: rateTo })}</label>
+            <label htmlFor={ids.rate}>{labels.rate}</label>
             <DecimalInput
               ref={refs.rate}
               id={ids.rate}
@@ -112,13 +138,14 @@ export function AmountFields({
               required
               defaultValue={initial.exchangeRate}
               onChange={fillBase}
+              title={hintsAsTooltips ? hints.base : undefined}
               aria-invalid={errors.exchangeRate ? true : undefined}
-              aria-describedby={errors.exchangeRate ? errorId(ids.rate) : undefined}
+              aria-describedby={errorOnly(ids.rate, 'exchangeRate')}
             />
             <FieldError id={errorId(ids.rate)} error={errors.exchangeRate} />
           </div>
           <div className={page.field}>
-            <label htmlFor={ids.base}>{t('transaction.baseAmountIn', { code: rateTo })}</label>
+            <label htmlFor={ids.base}>{labels.base}</label>
             {/* No name: a help to find or check the rate, never sent. */}
             <DecimalInput
               ref={refs.base}
@@ -126,12 +153,15 @@ export function AmountFields({
               maxDecimals={AMOUNT_DECIMALS}
               defaultValue={initial.baseAmount}
               onChange={fillRate}
-              aria-describedby={ids.baseHint}
+              title={hintsAsTooltips ? hints.base : undefined}
+              aria-describedby={hintsAsTooltips ? undefined : ids.baseHint}
             />
           </div>
-          <p id={ids.baseHint} className={page.hint}>
-            {t('transaction.baseAmountHint', { from: currencyCode, to: rateTo })}
-          </p>
+          {!hintsAsTooltips && (
+            <p id={ids.baseHint} className={page.hint}>
+              {hints.base}
+            </p>
+          )}
         </div>
       )}
     </>

@@ -1,0 +1,9 @@
+/* The budget forms are wider than the other forms: each category line has up to six fields. */
+.form {
+  max-width: 60rem;
+}
+
+/* Name and period keep the width of a usual form. */
+.short {
+  max-width: 30rem;
+}

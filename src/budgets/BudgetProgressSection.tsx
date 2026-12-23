@@ -9,6 +9,7 @@ import { t } from '../i18n/t.ts'
 import { formatAmount, formatDate } from '../money/format.ts'
 import type { Flow } from '../money/types.ts'
 import { FLOW_LABELS, STATUS_LABELS, STATUS_TONES } from './period.ts'
+import styles from './BudgetProgressSection.module.css'
 import type { BudgetCategoryProgress, BudgetFlowTotal, BudgetProgress, BudgetStatus } from './types.ts'
 
 type BudgetProgressSectionProps = {
@@ -114,8 +115,18 @@ function FlowTable({ type, total, categories, base }: FlowTableProps) {
             .filter((line) => line.type === type)
             .map((line) => (
               <tr key={line.category.id}>
-                <th scope="row">{line.category.name}</th>
-                <td className={listStyles.numeric}>{money(line.planned)}</td>
+                <th scope="row">{line.fullName}</th>
+                <td className={listStyles.numeric}>
+                  {money(line.planned)}
+                  {line.currency.code !== base.code && (
+                    <span
+                      className={styles.asPlanned}
+                      title={t('budget.progress.asPlanned', { amount: asWritten(line) })}
+                    >
+                      {asWritten(line)}
+                    </span>
+                  )}
+                </td>
                 <td className={listStyles.numeric}>{money(line.actual)}</td>
                 <td className={listStyles.numeric}>{money(line.remaining)}</td>
                 <td>
@@ -138,6 +149,11 @@ function FlowTable({ type, total, categories, base }: FlowTableProps) {
       </table>
     </div>
   )
+}
+
+/** A line's plan as the user wrote it, in its own currency (with the code: USD and MXN share "$"). */
+function asWritten(line: BudgetCategoryProgress): string {
+  return formatAmount(line.amount, line.currency, { withCode: true })
 }
 
 function StatusBadge({ type, status }: { type: Flow; status: BudgetStatus }) {

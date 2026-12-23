@@ -12,7 +12,7 @@ import {
   type ApiRequest,
 } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
-import { suggestions, testBudget, testProgress } from '../test/budgets.ts'
+import { findLine, line, suggestions, testBudget, testProgress } from '../test/budgets.ts'
 import { testTree } from '../test/categories.ts'
 
 const created = testBudget({ id: 9, name: 'Groceries plan' })
@@ -49,13 +49,13 @@ describe('new budget page', () => {
 
     await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Groceries plan')
     await user.selectOptions(screen.getByRole('combobox', { name: 'Period' }), 'WEEKLY')
-    await user.type(screen.getByRole('combobox', { name: 'Category 1' }), 'Food › Groceries')
-    expect(screen.getByRole('combobox', { name: 'Type 1' })).toHaveValue('OUTFLOW')
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Type 1' }), 'Money in')
-    await user.type(screen.getByRole('textbox', { name: 'Planned amount 1 (CRC)' }), '1500.5')
+    await user.type(line(1).getByRole('combobox', { name: 'Category' }), 'Food › Groceries')
+    expect(line(1).getByRole('combobox', { name: 'Type' })).toHaveValue('OUTFLOW')
+    await user.selectOptions(line(1).getByRole('combobox', { name: 'Type' }), 'Money in')
+    await user.type(line(1).getByRole('textbox', { name: 'Planned amount (CRC)' }), '1500.5')
     await user.click(screen.getByRole('button', { name: 'Add category' }))
-    await user.type(screen.getByRole('combobox', { name: 'Category 2' }), 'Home › Furniture › Room › Bed')
-    await user.type(screen.getByRole('textbox', { name: 'Planned amount 2 (CRC)' }), '200')
+    await user.type(line(2).getByRole('combobox', { name: 'Category' }), 'Home › Furniture › Room › Bed')
+    await user.type(line(2).getByRole('textbox', { name: 'Planned amount (CRC)' }), '200')
     await user.click(screen.getByRole('button', { name: 'Create budget' }))
 
     expect(await screen.findByText('Budget Groceries plan created.')).toBeInTheDocument()
@@ -64,8 +64,8 @@ describe('new budget page', () => {
       name: 'Groceries plan',
       period: 'WEEKLY',
       categories: [
-        { categoryId: 2, type: 'INFLOW', amount: '1500.5' },
-        { categoryId: 6, type: 'OUTFLOW', amount: '200' },
+        { categoryId: 2, type: 'INFLOW', currencyCode: 'CRC', amount: '1500.5' },
+        { categoryId: 6, type: 'OUTFLOW', currencyCode: 'CRC', amount: '200' },
       ],
     })
   })
@@ -75,21 +75,21 @@ describe('new budget page', () => {
     const user = userEvent.setup()
     await renderAt('/budgets/new')
 
-    const first = await screen.findByRole('combobox', { name: 'Category 1' })
+    const first = (await findLine(1)).getByRole('combobox', { name: 'Category' })
     expect(requests.find(({ url }) => url.pathname.endsWith('/categories'))?.url.search).toBe('?active=true')
     expect(suggestions(first)).not.toContain('Old')
-    expect(screen.getByRole('button', { name: 'Remove category 1' })).toBeDisabled()
+    expect(line(1).getByRole('button', { name: 'Remove' })).toBeDisabled()
     await user.type(first, 'Home › Furniture')
     await user.click(screen.getByRole('button', { name: 'Add category' }))
 
-    expect(suggestions(screen.getByRole('combobox', { name: 'Category 2' }))).toEqual([
+    expect(suggestions(line(2).getByRole('combobox', { name: 'Category' }))).toEqual([
       'Food',
       'Food › Groceries',
     ])
 
-    await user.click(screen.getByRole('button', { name: 'Remove category 1' }))
-    expect(screen.getByRole('combobox', { name: 'Category 1' })).toHaveValue('')
-    expect(screen.queryByRole('combobox', { name: 'Category 2' })).not.toBeInTheDocument()
+    await user.click(line(1).getByRole('button', { name: 'Remove' }))
+    expect(line(1).getByRole('combobox', { name: 'Category' })).toHaveValue('')
+    expect(screen.queryByRole('group', { name: 'Category line 2' })).not.toBeInTheDocument()
   })
 
   it('shows a field error next to its category line', async () => {
@@ -103,13 +103,103 @@ describe('new budget page', () => {
     await renderAt('/budgets/new')
 
     await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Home')
-    await user.type(screen.getByRole('combobox', { name: 'Category 1' }), 'Food')
-    await user.type(screen.getByRole('textbox', { name: 'Planned amount 1 (CRC)' }), '0')
+    await user.type(line(1).getByRole('combobox', { name: 'Category' }), 'Food')
+    await user.type(line(1).getByRole('textbox', { name: 'Planned amount (CRC)' }), '0')
     await user.click(screen.getByRole('button', { name: 'Create budget' }))
 
-    const amount = screen.getByRole('textbox', { name: 'Planned amount 1 (CRC)' })
-    await vi.waitFor(() => expect(amount).toHaveAccessibleDescription('Must be greater than 0.'))
+    const amount = line(1).getByRole('textbox', { name: 'Planned amount (CRC)' })
+    await vi.waitFor(() =>
+      expect(amount).toHaveAccessibleDescription(expect.stringContaining('Must be greater than 0.')),
+    )
     expect(amount).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('asks the exchange rate only for a line in another currency than the base one', async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    await renderAt('/budgets/new')
+
+    await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Gym')
+    const currency = line(1).getByRole('combobox', { name: 'Currency' })
+    expect(currency).toHaveValue('CRC')
+    expect(line(1).queryByRole('textbox', { name: /Exchange rate/ })).not.toBeInTheDocument()
+    await user.type(line(1).getByRole('combobox', { name: 'Category' }), 'Food')
+    await user.selectOptions(currency, 'USD')
+    await user.type(line(1).getByRole('textbox', { name: 'Planned amount (USD)' }), '40')
+    await user.type(line(1).getByRole('textbox', { name: 'Exchange rate (USD to CRC)' }), '510')
+    const base = line(1).getByRole('textbox', { name: 'Planned amount in CRC' })
+    expect(base).toHaveValue('20,400.0000')
+    expect(base).toHaveAccessibleDescription(
+      'Type the rate or the amount in CRC: each fills in the other. Only the rate is saved; the amount in CRC is then calculated from it.',
+    )
+    expect(screen.queryByText(/each fills in the other/)).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Add category' }))
+    await user.type(line(2).getByRole('combobox', { name: 'Category' }), 'Home')
+    await user.type(line(2).getByRole('textbox', { name: 'Planned amount (CRC)' }), '1000')
+    await user.click(screen.getByRole('button', { name: 'Create budget' }))
+
+    expect(await screen.findByText('Budget Groceries plan created.')).toBeInTheDocument()
+    expect(requests.find((request) => request.method === 'POST')?.body).toMatchObject({
+      categories: [
+        { categoryId: 1, type: 'OUTFLOW', currencyCode: 'USD', amount: '40', exchangeRate: '510' },
+        { categoryId: 3, type: 'OUTFLOW', currencyCode: 'CRC', amount: '1000' },
+      ],
+    })
+    const body = requests.find((request) => request.method === 'POST')?.body
+    expect(JSON.stringify(body)).not.toContain('"exchangeRate":""')
+  })
+
+  it("starts a line changed to the usual rate's currency with that rate, sending only the lines' rates", async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    await renderAt('/budgets/new')
+
+    await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Gym')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Currency of the usual rate' }), 'USD')
+    await user.type(screen.getByRole('textbox', { name: 'Usual exchange rate (USD to CRC)' }), '510')
+    await user.type(line(1).getByRole('combobox', { name: 'Category' }), 'Food')
+    await user.type(line(1).getByRole('textbox', { name: 'Planned amount (CRC)' }), '40')
+    await user.selectOptions(line(1).getByRole('combobox', { name: 'Currency' }), 'USD')
+
+    expect(line(1).getByRole('textbox', { name: 'Planned amount (USD)' })).toHaveValue('40')
+    expect(line(1).getByRole('textbox', { name: 'Exchange rate (USD to CRC)' })).toHaveValue('510')
+    expect(line(1).getByRole('textbox', { name: 'Planned amount in CRC' })).toHaveValue('20,400.0000')
+    await user.click(screen.getByRole('button', { name: 'Add category' }))
+    await user.type(line(2).getByRole('combobox', { name: 'Category' }), 'Home')
+    await user.selectOptions(line(2).getByRole('combobox', { name: 'Currency' }), 'MXN')
+    expect(line(2).getByRole('textbox', { name: 'Exchange rate (MXN to CRC)' })).toHaveValue('')
+    await user.type(line(2).getByRole('textbox', { name: 'Exchange rate (MXN to CRC)' }), '30')
+    await user.type(line(2).getByRole('textbox', { name: 'Planned amount (MXN)' }), '100')
+    await user.click(screen.getByRole('button', { name: 'Create budget' }))
+
+    expect(await screen.findByText('Budget Groceries plan created.')).toBeInTheDocument()
+    expect(requests.find((request) => request.method === 'POST')?.body).toEqual({
+      name: 'Gym',
+      period: 'MONTHLY',
+      categories: [
+        { categoryId: 1, type: 'OUTFLOW', currencyCode: 'USD', amount: '40', exchangeRate: '510' },
+        { categoryId: 3, type: 'OUTFLOW', currencyCode: 'MXN', amount: '100', exchangeRate: '30' },
+      ],
+    })
+  })
+
+  it('says when a line in another currency has no exchange rate', async () => {
+    mockBackend(() =>
+      problem(422, { code: 'budget.exchangeRateRequired', args: { categoryId: 1, currencyCode: 'USD' } }),
+    )
+    const user = userEvent.setup()
+    await renderAt('/budgets/new')
+
+    await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Gym')
+    await user.type(line(1).getByRole('combobox', { name: 'Category' }), 'Food')
+    await user.type(line(1).getByRole('textbox', { name: 'Planned amount (CRC)' }), '10')
+    await user.click(screen.getByRole('button', { name: 'Create budget' }))
+
+    expect(
+      await screen.findByText(
+        'A category is planned in USD, not your base currency: type its exchange rate (category id 1).',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('says when the name is taken', async () => {
@@ -118,8 +208,8 @@ describe('new budget page', () => {
     await renderAt('/budgets/new')
 
     await user.type(await screen.findByRole('textbox', { name: 'Name' }), 'Home')
-    await user.type(screen.getByRole('combobox', { name: 'Category 1' }), 'Food')
-    await user.type(screen.getByRole('textbox', { name: 'Planned amount 1 (CRC)' }), '10')
+    await user.type(line(1).getByRole('combobox', { name: 'Category' }), 'Food')
+    await user.type(line(1).getByRole('textbox', { name: 'Planned amount (CRC)' }), '10')
     await user.click(screen.getByRole('button', { name: 'Create budget' }))
 
     expect(

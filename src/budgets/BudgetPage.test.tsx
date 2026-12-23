@@ -50,6 +50,8 @@ describe('budget page', () => {
     expect(food).toHaveTextContent(shown('520.0000'))
     expect(food).toHaveTextContent(shown('-20.0000'))
     expect(food).toHaveTextContent('Over budget')
+    // A subcategory shows after its parent's name, as the backend writes it.
+    expect(within(table).getByRole('rowheader', { name: 'Home > Furniture' })).toBeInTheDocument()
     const total = within(table).getByRole('row', { name: /Total/ })
     expect(total).toHaveTextContent(shown('560.0000'))
     expect(total).toHaveTextContent('Under budget')
@@ -67,7 +69,10 @@ describe('budget page', () => {
             ...testProgress(startDate).categories,
             {
               category: { id: 8, name: 'Salary' },
+              fullName: 'Salary',
               type: 'INFLOW',
+              currency: currencies[2],
+              amount: '4.0000',
               planned: '2000.0000',
               actual: '2100.0000',
               remaining: '-100.0000',
@@ -85,6 +90,12 @@ describe('budget page', () => {
     const salary = within(moneyIn).getByRole('row', { name: /Salary/ })
     expect(salary).toHaveTextContent(shown('2100.0000'))
     expect(salary).toHaveTextContent('Above plan')
+    const asWritten = asShown(formatAmount('4.0000', currencies[2], { withCode: true }))
+    expect(within(salary).getByTitle(`Planned as ${asWritten}`)).toHaveTextContent(asWritten)
+    expect(within(salary).queryByText(/Planned as/)).not.toBeInTheDocument()
+    expect(
+      within(screen.getByRole('table', { name: 'Money out' })).queryByTitle(/Planned as/),
+    ).not.toBeInTheDocument()
     expect(within(moneyIn).getByRole('row', { name: /Total/ })).toHaveTextContent('Above plan')
     const moneyOut = screen.getByRole('table', { name: 'Money out' })
     expect(within(moneyOut).queryByRole('row', { name: /Salary/ })).not.toBeInTheDocument()

@@ -1,4 +1,4 @@
-/* A budget's category lines: category, amount and remove side by side, stacked on phones. */
+/* A budget's category lines, one box each. */
 .lines {
   display: flex;
   flex-direction: column;
@@ -17,16 +17,75 @@
 
 .line {
   display: flex;
+  min-width: 0;
+  margin: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+/* What the line is: the category (as wide as it can), money in or out, and remove at the end. */
+.lineTop {
+  display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: var(--space-2) var(--space-3);
 }
 
-.line > div {
-  flex: 1 1 12rem;
+.lineTop > div {
+  flex: 1 1 16rem;
 }
 
-/* Money in or out: as wide as its longest option. */
-.line > .type {
+.lineTop > .type {
   flex: 0 0 auto;
+}
+
+/* How much: the currency, the amount in it and, for another currency, the rate with the base amount. */
+.lineMoney {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* Each field as wide as what it holds, not the whole row. */
+.lineMoney > .currency {
+  flex: 0 1 18rem;
+}
+
+/* The amount and, for another currency, the rate with the base amount. */
+.amounts {
+  display: flex;
+  flex: 1 1 24rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-3);
+}
+
+.amounts > div {
+  flex: 0 1 12rem;
+}
+
+/*
+ * The rate next to the amount, with the base amount (and its hint) below it: a grid of one column,
+ * so the pair's own flex sizes don't apply.
+ */
+.amounts > div + div {
+  display: grid;
+  flex: 0 1 12rem;
+  gap: var(--space-2);
+}
+
+/* The usual exchange rate, above the lines: currency, rate and apply side by side. */
+.rateDefault {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+}
+
+.rateDefault > div {
+  flex: 0 1 16rem;
 }

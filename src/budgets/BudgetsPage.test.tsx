@@ -50,6 +50,10 @@ describe('budgets page', () => {
     expect(rows[1]).toHaveTextContent(asShown(formatAmount('650.0000', crc)))
     expect(rows[1]).toHaveTextContent(asShown(formatAmount('-650.0000', crc)))
     expect(rows[1]).toHaveTextContent('Open')
+    expect(within(rows[1]).getByRole('link', { name: 'Edit Home' })).toHaveAttribute(
+      'href',
+      '/budgets/1/edit',
+    )
     expect(rows[2]).toHaveTextContent('Yearly')
     expect(screen.getByText('Amounts in CRC, your base currency.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'New budget' })).toHaveAttribute('href', '/budgets/new')
