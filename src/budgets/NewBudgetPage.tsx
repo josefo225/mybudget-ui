@@ -5,11 +5,16 @@ import { Icon } from '../components/Icon.tsx'
 import page from '../components/Page.module.css'
 import { t } from '../i18n/t.ts'
 import { pageTitle } from '../layout/pageTitle.ts'
+import type { BudgetLine } from './BudgetCategoryFields.tsx'
 import { BudgetFields } from './BudgetFields.tsx'
 import type { newBudgetAction, newBudgetLoader } from './newBudgetRoute.ts'
 
 /** A new budget starts monthly, with one empty category line. */
-const NEW_BUDGET = { name: '', period: 'MONTHLY', lines: [{ categoryId: '', amount: '' }] }
+const NEW_BUDGET: { name: string; period: string; lines: BudgetLine[] } = {
+  name: '',
+  period: 'MONTHLY',
+  lines: [{ categoryId: '', type: 'OUTFLOW', amount: '' }],
+}
 
 /** Creates a budget: a name, a period and a planned amount per category. */
 export function NewBudgetPage() {

@@ -2,7 +2,7 @@ import { baseCurrencySetting, currencies, jsonResponse, mockApiRequests, type Ap
 import { testTree } from './categories.ts'
 import type { Budget, BudgetProgress } from '../budgets/types.ts'
 
-/** The test budget: monthly, open, Food (500) and Furniture (150) of the test category tree. */
+/** The test budget: monthly, open, money out for Food (500) and Furniture (150) of the test category tree. */
 export function testBudget(fields: Partial<Budget> = {}): Budget {
   return {
     id: 1,
@@ -10,16 +10,18 @@ export function testBudget(fields: Partial<Budget> = {}): Budget {
     period: 'MONTHLY',
     active: true,
     version: 0,
-    total: '650.0000',
+    totalInflow: '0.0000',
+    totalOutflow: '650.0000',
+    balance: '-650.0000',
     categories: [
-      { category: { id: 1, name: 'Food' }, amount: '500.0000' },
-      { category: { id: 4, name: 'Furniture' }, amount: '150.0000' },
+      { category: { id: 1, name: 'Food' }, type: 'OUTFLOW', amount: '500.0000' },
+      { category: { id: 4, name: 'Furniture' }, type: 'OUTFLOW', amount: '150.0000' },
     ],
     ...fields,
   }
 }
 
-/** The test budget's progress from `startDate`: Food over budget, Furniture under. */
+/** The test budget's progress from `startDate`: money out only, Food over budget, Furniture under. */
 export function testProgress(startDate: string, fields: Partial<BudgetProgress> = {}): BudgetProgress {
   return {
     id: 1,
@@ -27,22 +29,23 @@ export function testProgress(startDate: string, fields: Partial<BudgetProgress> 
     period: 'MONTHLY',
     startDate,
     endDate: '2027-01-14',
-    planned: '650.0000',
-    spent: '560.0000',
-    remaining: '90.0000',
-    status: 'UNDER',
+    inflow: null,
+    outflow: { planned: '650.0000', actual: '560.0000', remaining: '90.0000', status: 'UNDER' },
+    balance: { planned: '-650.0000', actual: '-560.0000' },
     categories: [
       {
         category: { id: 1, name: 'Food' },
+        type: 'OUTFLOW',
         planned: '500.0000',
-        spent: '520.0000',
+        actual: '520.0000',
         remaining: '-20.0000',
         status: 'OVER',
       },
       {
         category: { id: 4, name: 'Furniture' },
+        type: 'OUTFLOW',
         planned: '150.0000',
-        spent: '40.0000',
+        actual: '40.0000',
         remaining: '110.0000',
         status: 'UNDER',
       },
@@ -61,11 +64,17 @@ export function suggestions(input: HTMLElement): string[] {
 /**
  * A fake backend with the test budget (id 1) over the test category tree: `PUT` and
  * `PATCH /active` change it (version + 1) unless `change` answers something else (a Response).
+ * Its progress is `testProgress` unless `progress` gives another one.
  */
 export function mockBudgetBackend({
   budget = testBudget(),
+  progress = testProgress,
   change,
-}: { budget?: Budget; change?: (request: ApiRequest) => Response | undefined } = {}) {
+}: {
+  budget?: Budget
+  progress?: (startDate: string) => BudgetProgress
+  change?: (request: ApiRequest) => Response | undefined
+} = {}) {
   let current = budget
   return mockApiRequests((request) => {
     const { pathname, searchParams } = request.url
@@ -74,7 +83,7 @@ export function mockBudgetBackend({
     if (pathname.endsWith('/configuration')) return [baseCurrencySetting]
     if (pathname.endsWith('/currencies')) return currencies
     if (pathname.endsWith('/categories')) return testTree()
-    if (pathname.endsWith('/budgets/1/progress')) return testProgress(searchParams.get('startDate') ?? '')
+    if (pathname.endsWith('/budgets/1/progress')) return progress(searchParams.get('startDate') ?? '')
     if (pathname.endsWith('/budgets/1/active') && request.method === 'PATCH') {
       current = { ...current, active: false, version: current.version + 1 }
       return current

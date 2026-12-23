@@ -25,3 +25,8 @@
 .line > div {
   flex: 1 1 12rem;
 }
+
+/* Money in or out: as wide as its longest option. */
+.line > .type {
+  flex: 0 0 auto;
+}

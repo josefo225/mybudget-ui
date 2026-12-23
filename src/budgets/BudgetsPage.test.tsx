@@ -37,7 +37,7 @@ const budgetRequests = (requests: ReturnType<typeof mockBackend>) =>
   requests.filter(({ url }) => url.pathname.endsWith('/budgets'))
 
 describe('budgets page', () => {
-  it('lists the open budgets with their period, planned total and status', async () => {
+  it('lists the open budgets with their period, planned totals and status', async () => {
     const requests = mockBackend([testBudget(), testBudget({ id: 2, name: 'Trips', period: 'YEARLY' })])
 
     await renderAt('/budgets')
@@ -46,7 +46,9 @@ describe('budgets page', () => {
     const rows = within(table).getAllByRole('row')
     expect(within(rows[1]).getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/budgets/1')
     expect(rows[1]).toHaveTextContent('Monthly')
+    expect(rows[1]).toHaveTextContent(asShown(formatAmount('0.0000', crc)))
     expect(rows[1]).toHaveTextContent(asShown(formatAmount('650.0000', crc)))
+    expect(rows[1]).toHaveTextContent(asShown(formatAmount('-650.0000', crc)))
     expect(rows[1]).toHaveTextContent('Open')
     expect(rows[2]).toHaveTextContent('Yearly')
     expect(screen.getByText('Amounts in CRC, your base currency.')).toBeInTheDocument()
