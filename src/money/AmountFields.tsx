@@ -28,6 +28,11 @@ type AmountFieldsProps = {
   /** The decimals of a calculated base amount: the user's `amountDecimals` setting. */
   baseDecimals: number
   initial?: { amount?: string; exchangeRate?: string; baseAmount?: string }
+  /**
+   * An amount that may be left empty (saving a recurring transaction uses the rule's), with the
+   * hint that says so. Required with the decimal hint by default.
+   */
+  optionalAmountHint?: string
 }
 
 /** The id of a field's error message, from the field's own id. */
@@ -49,6 +54,7 @@ export function AmountFields({
   rateTo,
   baseDecimals,
   initial = {},
+  optionalAmountHint,
 }: AmountFieldsProps) {
   const ids = { amount: useId(), amountHint: useId(), rate: useId(), base: useId(), baseHint: useId() }
   const refs = {
@@ -83,14 +89,14 @@ export function AmountFields({
           id={ids.amount}
           name="amount"
           maxDecimals={AMOUNT_DECIMALS}
-          required
+          required={optionalAmountHint === undefined}
           defaultValue={initial.amount}
           onChange={fillBase}
           aria-invalid={errors.amount ? true : undefined}
           aria-describedby={described(ids.amount, 'amount', ids.amountHint)}
         />
         <p id={ids.amountHint} className={page.hint}>
-          {t('money.decimalHint')}
+          {optionalAmountHint ?? t('money.decimalHint')}
         </p>
         <FieldError id={errorId(ids.amount)} error={errors.amount} />
       </div>
