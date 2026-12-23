@@ -115,14 +115,15 @@ function FlowTable({ type, total, categories, base }: FlowTableProps) {
             .filter((line) => line.type === type)
             .map((line) => (
               <tr key={line.category.id}>
-                <th scope="row">{line.category.name}</th>
+                <th scope="row">{line.fullName}</th>
                 <td className={listStyles.numeric}>
                   {money(line.planned)}
                   {line.currency.code !== base.code && (
-                    <span className={styles.asPlanned}>
-                      {t('budget.progress.asPlanned', {
-                        amount: formatAmount(line.amount, line.currency, { withCode: true }),
-                      })}
+                    <span
+                      className={styles.asPlanned}
+                      title={t('budget.progress.asPlanned', { amount: asWritten(line) })}
+                    >
+                      {asWritten(line)}
                     </span>
                   )}
                 </td>
@@ -148,6 +149,11 @@ function FlowTable({ type, total, categories, base }: FlowTableProps) {
       </table>
     </div>
   )
+}
+
+/** A line's plan as the user wrote it, in its own currency (with the code: USD and MXN share "$"). */
+function asWritten(line: BudgetCategoryProgress): string {
+  return formatAmount(line.amount, line.currency, { withCode: true })
 }
 
 function StatusBadge({ type, status }: { type: Flow; status: BudgetStatus }) {

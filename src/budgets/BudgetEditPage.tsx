@@ -10,6 +10,7 @@ import { BudgetActiveForm } from './BudgetActiveForm.tsx'
 import type { budgetEditAction, budgetEditLoader } from './budgetEditRoute.ts'
 import { budgetBody } from './budgetForm.ts'
 import { BudgetFields } from './BudgetFields.tsx'
+import formStyles from './BudgetFields.module.css'
 
 type LineValues = {
   categoryId: number | null
@@ -79,7 +80,13 @@ export function BudgetEditPage() {
         {!budget.active && <span className={page.tag}>{t('budget.closedTag')}</span>}
       </h1>
       {/* A new version (closed or reopened here, or changed elsewhere) shows the values as they are now. */}
-      <Form method="post" key={savedKey} ref={formRef} onChange={checkChanged} className={page.stackedForm}>
+      <Form
+        method="post"
+        key={savedKey}
+        ref={formRef}
+        onChange={checkChanged}
+        className={`${page.stackedForm} ${formStyles.form}`}
+      >
         <input type="hidden" name="intent" value="edit" />
         <input type="hidden" name="version" value={budget.version} />
         <BudgetFields
@@ -97,8 +104,9 @@ export function BudgetEditPage() {
                 type,
                 currencyCode: currency.code,
                 amount,
-                exchangeRate,
-                baseAmount,
+                // A line in the base currency has no rate to show (the backend's is 1).
+                exchangeRate: currency.code === base.code ? '' : exchangeRate,
+                baseAmount: currency.code === base.code ? '' : baseAmount,
               }),
             ),
           }}

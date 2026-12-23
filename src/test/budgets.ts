@@ -1,3 +1,4 @@
+import { screen, within } from '@testing-library/react'
 import { baseCurrencySetting, currencies, jsonResponse, mockApiRequests, type ApiRequest } from './api.ts'
 
 const crc = currencies[0]
@@ -5,9 +6,15 @@ import { testTree } from './categories.ts'
 import type { Budget, BudgetProgress } from '../budgets/types.ts'
 
 /** A money out line of the test budget, in the base currency (CRC). */
-function line(id: number, name: string, amount: string): Budget['categories'][number] {
+function budgetLine(
+  id: number,
+  name: string,
+  fullName: string,
+  amount: string,
+): Budget['categories'][number] {
   return {
     category: { id, name },
+    fullName,
     type: 'OUTFLOW',
     currency: crc,
     amount,
@@ -27,7 +34,10 @@ export function testBudget(fields: Partial<Budget> = {}): Budget {
     totalInflow: '0.0000',
     totalOutflow: '650.0000',
     balance: '-650.0000',
-    categories: [line(1, 'Food', '500.0000'), line(4, 'Furniture', '150.0000')],
+    categories: [
+      budgetLine(1, 'Food', 'Food', '500.0000'),
+      budgetLine(4, 'Furniture', 'Home > Furniture', '150.0000'),
+    ],
     ...fields,
   }
 }
@@ -46,6 +56,7 @@ export function testProgress(startDate: string, fields: Partial<BudgetProgress> 
     categories: [
       {
         category: { id: 1, name: 'Food' },
+        fullName: 'Food',
         type: 'OUTFLOW',
         currency: crc,
         amount: '500.0000',
@@ -56,6 +67,7 @@ export function testProgress(startDate: string, fields: Partial<BudgetProgress> 
       },
       {
         category: { id: 4, name: 'Furniture' },
+        fullName: 'Home > Furniture',
         type: 'OUTFLOW',
         currency: crc,
         amount: '150.0000',
@@ -110,4 +122,14 @@ export function mockBudgetBackend({
     if (pathname.endsWith('/budgets/1')) return current
     return jsonResponse(404, { status: 404, code: 'budget.notFound', args: { id: 99 }, requestId: 'req-404' })
   })
+}
+
+/** The fields of a budget form's category line `n` (from 1), found by its name. */
+export function line(n: number) {
+  return within(screen.getByRole('group', { name: `Category line ${n}` }))
+}
+
+/** Like `line`, waiting for the form to show. */
+export async function findLine(n: number) {
+  return within(await screen.findByRole('group', { name: `Category line ${n}` }))
 }

@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes.tsx'
 import { currencies, jsonResponse, type ApiRequest } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
-import { mockBudgetBackend, suggestions, testBudget } from '../test/budgets.ts'
+import { findLine, line, mockBudgetBackend, suggestions, testBudget } from '../test/budgets.ts'
 import type { BudgetCategory } from './types.ts'
 
 async function renderAt(path: string) {
@@ -29,9 +29,9 @@ describe('edit budget page', () => {
     expect(screen.getByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/budgets/1')
     const save = screen.getByRole('button', { name: 'Save changes' })
     expect(save).toBeDisabled()
-    expect(screen.getByRole('combobox', { name: 'Category 1' })).toHaveValue('Food')
-    expect(screen.getByRole('textbox', { name: 'Planned amount 1 (CRC)' })).toHaveValue('500.0000')
-    await user.click(screen.getByRole('button', { name: 'Remove category 2' }))
+    expect(line(1).getByRole('combobox', { name: 'Category' })).toHaveValue('Food')
+    expect(line(1).getByRole('textbox', { name: 'Planned amount (CRC)' })).toHaveValue('500.0000')
+    await user.click(line(2).getByRole('button', { name: 'Remove' }))
     expect(save).toBeEnabled()
     await user.click(save)
 
@@ -50,9 +50,9 @@ describe('edit budget page', () => {
     mockBudgetBackend()
     await renderAt('/budgets/1/edit')
 
-    const first = await screen.findByRole('combobox', { name: 'Category 1' })
+    const first = (await findLine(1)).getByRole('combobox', { name: 'Category' })
     expect(suggestions(first)).toEqual(['Food', 'Food › Groceries'])
-    expect(suggestions(screen.getByRole('combobox', { name: 'Category 2' }))).toEqual([
+    expect(suggestions(line(2).getByRole('combobox', { name: 'Category' }))).toEqual([
       'Home',
       'Home › Furniture',
       'Home › Furniture › Room',
@@ -65,7 +65,7 @@ describe('edit budget page', () => {
     const user = userEvent.setup()
     await renderAt('/budgets/1/edit')
 
-    const second = await screen.findByRole('combobox', { name: 'Category 2' })
+    const second = (await findLine(2)).getByRole('combobox', { name: 'Category' })
     await user.clear(second)
     await user.type(second, 'Home')
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
@@ -84,7 +84,7 @@ describe('edit budget page', () => {
     const user = userEvent.setup()
     await renderAt('/budgets/1/edit')
 
-    const type = await screen.findByRole('combobox', { name: 'Type 2' })
+    const type = (await findLine(2)).getByRole('combobox', { name: 'Type' })
     expect(type).toHaveValue('OUTFLOW')
     const save = screen.getByRole('button', { name: 'Save changes' })
     expect(save).toBeDisabled()
@@ -105,6 +105,7 @@ describe('edit budget page', () => {
     const usd = currencies[2]
     const gym: BudgetCategory = {
       category: { id: 2, name: 'Groceries' },
+      fullName: 'Food > Groceries',
       type: 'OUTFLOW',
       currency: usd,
       amount: '40.0000',
@@ -115,20 +116,24 @@ describe('edit budget page', () => {
     const user = userEvent.setup()
     await renderAt('/budgets/1/edit')
 
-    expect(await screen.findByRole('combobox', { name: 'Currency 1' })).toHaveValue('USD')
-    expect(screen.getByRole('textbox', { name: 'Planned amount 1 (USD)' })).toHaveValue('40.0000')
-    expect(screen.getByRole('textbox', { name: 'Exchange rate 1 (USD to CRC)' })).toHaveValue('510.000000')
-    expect(screen.getByRole('textbox', { name: 'Planned amount 1 in CRC' })).toHaveValue('20,400.0000')
+    expect((await findLine(1)).getByRole('combobox', { name: 'Currency' })).toHaveValue('USD')
+    expect(line(1).getByRole('textbox', { name: 'Planned amount (USD)' })).toHaveValue('40.0000')
+    expect(line(1).getByRole('textbox', { name: 'Exchange rate (USD to CRC)' })).toHaveValue('510.000000')
+    expect(line(1).getByRole('textbox', { name: 'Planned amount in CRC' })).toHaveValue('20,400.0000')
     const save = screen.getByRole('button', { name: 'Save changes' })
     expect(save).toBeDisabled()
 
     await user.click(screen.getByRole('button', { name: 'Add category' }))
-    await user.type(screen.getByRole('combobox', { name: 'Category 2' }), 'Home')
-    expect(screen.queryByRole('textbox', { name: /Exchange rate 2/ })).not.toBeInTheDocument()
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Currency 2' }), 'USD')
-    await user.type(screen.getByRole('textbox', { name: 'Planned amount 2 (USD)' }), '100')
-    await user.type(screen.getByRole('textbox', { name: 'Exchange rate 2 (USD to CRC)' }), '500')
-    expect(screen.getByRole('textbox', { name: 'Planned amount 2 in CRC' })).toHaveValue('50,000.0000')
+    await user.type(line(2).getByRole('combobox', { name: 'Category' }), 'Home')
+    expect(line(2).queryByRole('textbox', { name: /Exchange rate/ })).not.toBeInTheDocument()
+    await user.selectOptions(line(2).getByRole('combobox', { name: 'Currency' }), 'USD')
+    // The usual rate starts as the first dollar line's.
+    const rate = line(2).getByRole('textbox', { name: 'Exchange rate (USD to CRC)' })
+    expect(rate).toHaveValue('510.000000')
+    await user.type(line(2).getByRole('textbox', { name: 'Planned amount (USD)' }), '100')
+    await user.clear(rate)
+    await user.type(rate, '500')
+    expect(line(2).getByRole('textbox', { name: 'Planned amount in CRC' })).toHaveValue('50,000.0000')
     await user.click(save)
 
     expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
@@ -146,15 +151,74 @@ describe('edit budget page', () => {
     })
   })
 
+  it('sets the usual rate on every line in its currency, leaving the others', async () => {
+    const usd = currencies[2]
+    const inUsd = (id: number, name: string, amount: string, exchangeRate: string): BudgetCategory => ({
+      category: { id, name },
+      fullName: name,
+      type: 'OUTFLOW',
+      currency: usd,
+      amount,
+      exchangeRate,
+      baseAmount: '1.0000',
+    })
+    const requests = mockBudgetBackend({
+      budget: testBudget({
+        categories: [
+          testBudget().categories[0],
+          inUsd(3, 'Home', '100.0000', '505.000000'),
+          inUsd(2, 'Groceries', '40.0000', '510.000000'),
+        ],
+      }),
+    })
+    const user = userEvent.setup()
+    await renderAt('/budgets/1/edit')
+
+    expect(await screen.findByRole('combobox', { name: 'Currency of the usual rate' })).toHaveValue('USD')
+    const usual = screen.getByRole('textbox', { name: 'Usual exchange rate (USD to CRC)' })
+    expect(usual).toHaveValue('505.000000')
+    const save = screen.getByRole('button', { name: 'Save changes' })
+    expect(save).toBeDisabled()
+    await user.clear(usual)
+    await user.type(usual, '520')
+    expect(save).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Apply to all USD lines' }))
+
+    expect(line(2).getByRole('textbox', { name: 'Exchange rate (USD to CRC)' })).toHaveValue('520')
+    expect(line(2).getByRole('textbox', { name: 'Planned amount in CRC' })).toHaveValue('52,000.0000')
+    expect(line(3).getByRole('textbox', { name: 'Exchange rate (USD to CRC)' })).toHaveValue('520')
+    expect(line(3).getByRole('textbox', { name: 'Planned amount in CRC' })).toHaveValue('20,800.0000')
+    expect(line(1).queryByRole('textbox', { name: /Exchange rate/ })).not.toBeInTheDocument()
+    expect(save).toBeEnabled()
+    await user.click(save)
+
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
+    expect(sent(requests, 'PUT')[0].body).toMatchObject({
+      categories: [
+        { categoryId: 1, currencyCode: 'CRC', amount: '500.0000' },
+        { categoryId: 3, currencyCode: 'USD', amount: '100.0000', exchangeRate: '520' },
+        { categoryId: 2, currencyCode: 'USD', amount: '40.0000', exchangeRate: '520' },
+      ],
+    })
+    expect(JSON.stringify(sent(requests, 'PUT')[0].body)).not.toContain('"exchangeRate":"1')
+  })
+
   it('keeps a closed category that is still in the budget', async () => {
     mockBudgetBackend({
       budget: testBudget({
-        categories: [{ ...testBudget().categories[0], category: { id: 7, name: 'Old' }, amount: '10.0000' }],
+        categories: [
+          {
+            ...testBudget().categories[0],
+            category: { id: 7, name: 'Old' },
+            fullName: 'Old',
+            amount: '10.0000',
+          },
+        ],
       }),
     })
     await renderAt('/budgets/1/edit')
 
-    expect(await screen.findByRole('combobox', { name: 'Category 1' })).toHaveValue('Old (closed)')
+    expect((await findLine(1)).getByRole('combobox', { name: 'Category' })).toHaveValue('Old (closed)')
   })
 
   it('says when the budget changed elsewhere, staying on the page', async () => {

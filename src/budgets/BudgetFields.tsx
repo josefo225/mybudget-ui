@@ -8,6 +8,7 @@ import { BudgetCategoryFields } from './BudgetCategoryFields.tsx'
 import type { BudgetLine } from './budgetForm.ts'
 import type { CategoryChoice } from './choices.ts'
 import { PERIOD_LABELS, PERIODS } from './period.ts'
+import styles from './BudgetFields.module.css'
 
 type BudgetFieldsProps = {
   choices: CategoryChoice[]
@@ -33,7 +34,7 @@ export function BudgetFields({
   const ids = { name: useId(), nameError: useId(), period: useId(), periodError: useId() }
   return (
     <>
-      <div className={page.field}>
+      <div className={`${page.field} ${styles.short}`}>
         <label htmlFor={ids.name}>{t('budget.name')}</label>
         <input
           id={ids.name}
@@ -47,7 +48,7 @@ export function BudgetFields({
         />
         <FieldError id={ids.nameError} error={errors.name} />
       </div>
-      <div className={page.field}>
+      <div className={`${page.field} ${styles.short}`}>
         <label htmlFor={ids.period}>{t('budget.period')}</label>
         <select
           id={ids.period}

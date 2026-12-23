@@ -66,6 +66,7 @@ export function BudgetsPage() {
                     {t('budgets.column.balance')}
                   </th>
                   <th scope="col">{t('budgets.column.status')}</th>
+                  <th scope="col" aria-label={t('budgets.column.actions')} />
                 </tr>
               </thead>
               <tbody>
@@ -86,6 +87,17 @@ export function BudgetsPage() {
                       ) : (
                         <Badge tone="neutral">{t('budgets.closed')}</Badge>
                       )}
+                    </td>
+                    <td>
+                      {/* No back state: the edit page goes back (and saves) to the budget's page. */}
+                      <Link
+                        to={`/budgets/${budget.id}/edit`}
+                        className={page.linkButton}
+                        aria-label={t('budgets.editBudget', { name: budget.name })}
+                      >
+                        <Icon name="edit" size={18} />
+                        {t('budgets.edit')}
+                      </Link>
                     </td>
                   </tr>
                 ))}

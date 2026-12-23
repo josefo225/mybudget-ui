@@ -16,6 +16,8 @@ type BudgetCategoryRef = { id: number; name: string }
  */
 export type BudgetCategory = {
   category: BudgetCategoryRef
+  /** The category's name after its ancestors' ("Health > Gym"): the lines come sorted by it. */
+  fullName: string
   type: Flow
   currency: Currency
   amount: string
@@ -42,6 +44,8 @@ export type Budget = {
 /** One category's progress (`GET /budgets/{id}/progress`). */
 export type BudgetCategoryProgress = {
   category: BudgetCategoryRef
+  /** The category's name after its ancestors' ("Health > Gym"): the lines come sorted by it. */
+  fullName: string
   type: Flow
   /** The plan as the user wrote it, in its own currency; every other amount is in the base currency. */
   currency: Currency
