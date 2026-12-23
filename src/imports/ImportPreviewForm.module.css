@@ -1,0 +1,54 @@
+/* The preview's bank movements: one block each, the movement on top and its fields below. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.imported {
+  color: var(--color-text-muted);
+}
+
+.movement {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.movementLabel {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.bankText {
+  flex: 1 1 12rem;
+  font-weight: 600;
+}
+
+.amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+}
+
+.fields > * {
+  flex: 1 1 14rem;
+}

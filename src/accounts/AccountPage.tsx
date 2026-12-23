@@ -42,6 +42,12 @@ export function AccountPage() {
           <Icon name="transactions" size={20} />
           {t('account.seeTransactions')}
         </Link>
+        {account.active && (
+          <Link to={`/accounts/${account.id}/import`} className={page.linkButton}>
+            <Icon name="upload" size={20} />
+            {t('import.link')}
+          </Link>
+        )}
       </div>
       {/* After creating the account (see newAccountAction). */}
       {searchParams.has('created') && (

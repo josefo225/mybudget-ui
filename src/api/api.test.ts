@@ -78,6 +78,22 @@ describe('api', () => {
     expect(init.body).toBe('{"active":false,"version":3}')
   })
 
+  it('sends a file upload as the form data, leaving its Content-Type to the browser', async () => {
+    const fetchMock = mockFetch(jsonResponse(200, { rows: [] }))
+    const form = new FormData()
+    form.append('format', 'CUSTOM')
+    form.append('file', new File(['date,description'], 'bank.csv', { type: 'text/csv' }))
+
+    await api.upload('/accounts/1/imports/preview', form)
+
+    const { url, init, headers } = sentRequest(fetchMock)
+    expect(url).toBe(`${base}/accounts/1/imports/preview`)
+    expect(init.method).toBe('POST')
+    expect(init.body).toBe(form)
+    expect(headers.get('Content-Type')).toBeNull()
+    expect(headers.get('Authorization')).toMatch(/^Bearer /)
+  })
+
   it('sends the idempotency key of a create', async () => {
     const fetchMock = mockFetch(jsonResponse(201, { id: 7 }))
     const key = '5b8f0d2e-3c1a-4e7b-9f60-2d4c8a1b3e90'

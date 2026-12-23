@@ -191,7 +191,23 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       only in another currency; an idempotency key per action) or skip after confirming; the
       rules pages (`/recurring/rules`) list, create and edit them (the account fixed, a warning
       that a new first date restarts the rule), with close / reopen last.
-- [ ] **Import bank files** (needs the backend's feature).
+- [x] **Import bank files** (needs the backend's feature). Done with be-mybudget's import:
+      "Import a file" on an open account's page and its transactions; choose the format (BAC's
+      .xls or the custom CSV, with a template to download) and the file (up to 1 MB), preview it
+      (nothing saved), then confirm each row: include it, which recorded transaction it is or
+      none (then its description and category), one rate for the file in another currency; all
+      or none are saved and the account's transactions say what was created, matched or skipped.
+      The API module sends file uploads (`api.upload`).
+- [ ] **Expenses by category report:** be-mybudget's `GET /reports/expenses-by-category`: a page
+      with the category tree for two dates and an optional account, each category's spent amount
+      and the total as the backend gives them (never added up here), the "No category" row, and
+      a link from each category to its transactions.
+- [ ] **Remembered texts** (needs the backend's feature, be-mybudget *Remembered texts*): manage
+      the bank texts the user saved as a description and category; the import uses them.
+- [ ] **Import tests through the page:** Vitest 5.1 can't read a jsdom 31 file into the router's
+      request (its error calls it a Vitest bug; jsdom 30 then fails in Node's form parser), so the
+      import page's preview is tested on the action and the confirmation on its own. When a
+      Vitest release fixes it, test preview → confirm → save through the page.
 
 
 - [ ] **Category depth limit from the backend:** the UI hides "Add subcategory" at level 4,
