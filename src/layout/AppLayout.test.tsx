@@ -27,6 +27,9 @@ describe('AppLayout', () => {
     await renderLoggedInAt('/')
     await screen.findByRole('navigation', { name: 'Main' })
 
+    expect(navigation().getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
+    expect(navigation().getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'mybudget' })).toHaveAttribute('href', '/')
     expect(navigation().getByRole('link', { name: 'Accounts' })).toHaveAttribute('href', '/accounts')
     expect(navigation().getByRole('link', { name: 'Transactions' })).toHaveAttribute('href', '/transactions')
     expect(navigation().getByRole('link', { name: 'Categories' })).toHaveAttribute('href', '/categories')
@@ -37,6 +40,8 @@ describe('AppLayout', () => {
     await renderLoggedInAt('/accounts')
     expect(await screen.findByRole('heading', { level: 1, name: 'Accounts' })).toBeInTheDocument()
     expect(navigation().getByRole('link', { name: 'Accounts' })).toHaveAttribute('aria-current', 'page')
+    // Home is current only on itself, not on every page below "/".
+    expect(navigation().getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current')
 
     await userEvent.setup().click(navigation().getByRole('link', { name: 'Categories' }))
 

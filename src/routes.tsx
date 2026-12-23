@@ -1,7 +1,9 @@
-import { redirect, type RouteObject } from 'react-router'
+import type { RouteObject } from 'react-router'
 import { accountAction, accountLoader } from './accounts/accountRoute.ts'
 import { AccountPage } from './accounts/AccountPage.tsx'
 import { accountsLoader } from './accounts/accountsLoader.ts'
+import { homeLoader } from './accounts/homeLoader.ts'
+import { HomePage } from './accounts/HomePage.tsx'
 import { AccountsPage } from './accounts/AccountsPage.tsx'
 import { newAccountAction, newAccountLoader } from './accounts/newAccountRoute.ts'
 import { NewAccountPage } from './accounts/NewAccountPage.tsx'
@@ -57,8 +59,8 @@ export const routes: RouteObject[] = [
         // Every page below needs the base currency.
         middleware: [requireBaseCurrency],
         children: [
-          // The first screen: the accounts and their balances.
-          { index: true, loader: () => redirect('/accounts') },
+          // The first screen: the accounts grouped, with their totals.
+          { index: true, loader: homeLoader, element: <HomePage /> },
           { path: 'accounts', loader: accountsLoader, element: <AccountsPage /> },
           {
             path: 'accounts/new',

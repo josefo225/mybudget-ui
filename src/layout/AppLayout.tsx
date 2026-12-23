@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useLocation, useNavigation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigation } from 'react-router'
 import { LoggedOutPage } from '../auth/LoggedOutPage.tsx'
 import { LogoutButton } from '../auth/LogoutButton.tsx'
 import { NoAccessPage } from '../auth/NoAccessPage.tsx'
@@ -12,6 +12,7 @@ import { ThemeToggle } from './ThemeToggle.tsx'
 
 /** The app's sections, in the navigation's order. */
 const SECTIONS: { to: string; icon: IconName; label: MessageKey }[] = [
+  { to: '/', icon: 'home', label: 'nav.home' },
   { to: '/accounts', icon: 'accounts', label: 'nav.accounts' },
   { to: '/transactions', icon: 'transactions', label: 'nav.transactions' },
   { to: '/categories', icon: 'categories', label: 'nav.categories' },
@@ -38,15 +39,16 @@ export function AppLayout() {
         {t('nav.skip')}
       </a>
       <header className={styles.header}>
-        <span className={styles.appName}>
+        <Link to="/" className={styles.appName}>
           <Icon name="wallet" size={24} />
           {t('app.name')}
-        </span>
+        </Link>
         {/* Not while choosing the base currency: every section would send the user back there. */}
         {location.pathname !== WELCOME_PATH && (
           <nav aria-label={t('nav.label')} className={styles.nav}>
             {SECTIONS.map((section) => (
-              <NavLink key={section.to} to={section.to} className={navLinkClass}>
+              // Home is current only on itself, not on every page below "/".
+              <NavLink key={section.to} to={section.to} end={section.to === '/'} className={navLinkClass}>
                 <Icon name={section.icon} />
                 {t(section.label)}
               </NavLink>

@@ -77,13 +77,12 @@ const lastAccountQuery = (requests: ReturnType<typeof mockBackend>) =>
   accountRequests(requests).at(-1)?.url.searchParams.toString()
 
 describe('accounts list', () => {
-  it('opens on the home page with the open accounts and the money there is now', async () => {
+  it('opens with the open accounts and the money there is now', async () => {
     const requests = mockBackend()
 
-    const router = await renderAt('/')
+    await renderAt('/accounts')
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Accounts' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/accounts')
     expect(lastAccountQuery(requests)).toBe('active=true&includeProjected=false')
     expect(screen.getByText(/without planned transactions/)).toBeInTheDocument()
   })

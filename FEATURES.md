@@ -163,11 +163,17 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       after a create), `formatDate` rearranges the string itself; the transfer's "Edit
       transfer" section sends the date and description with the amounts (be-mybudget
       *account groups*, which also brought `GET /accounts/groups` to the contract copy).
-- [ ] **Home page with grouped accounts:** the new page at `/` (the accounts list stays in the
+- [x] **Home page with grouped accounts:** the new page at `/` (the accounts list stays in the
       menu): the accounts grouped by bank or by currency, chosen in the URL, with a total per
       group. Needs a backend endpoint first: the groups with their accounts and totals (by
       currency: in that currency; by bank: in the base currency, which rate is the backend's
-      decision; accounts without a bank in their own group).
+      decision; accounts without a bank in their own group). Done with be-mybudget's
+      `GET /accounts/groups`: grouped by bank by default, open accounts, "Include planned"
+      off by default; each group's total as the backend gives it (≈ in the base currency with
+      the rates used, marked incomplete or missing without a rate); each account's balance, its
+      ≈ base balance (by bank) and "See" its transactions; "No bank" last. No grand total and
+      no "New transaction" button (the owner's choice). "Home" first in the menu, the app name
+      links to it.
 - [ ] **Generated API types:** generate the TypeScript types from the backend's OpenAPI
       (`npx openapi-typescript http://localhost:8082/v3/api-docs -o src/api/schema.d.ts`)
       instead of writing them by hand, as the backend suggests. The owner decides.
