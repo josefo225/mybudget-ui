@@ -174,11 +174,15 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       ≈ base balance (by bank) and "See" its transactions; "No bank" last. No grand total and
       no "New transaction" button (the owner's choice). "Home" first in the menu, the app name
       links to it.
-- [ ] **Generated API types:** generate the TypeScript types from the backend's OpenAPI
-      (`npx openapi-typescript http://localhost:8082/v3/api-docs -o src/api/schema.d.ts`)
-      instead of writing them by hand, as the backend suggests. The owner decides.
-- [ ] **Budgets** (needs the backend's budgets): several budgets with a period and a planned
-      amount per category; under / at / over per category for a chosen start date.
+- [x] **Budgets** (needs the backend's budgets): several budgets with a period and a planned
+      amount per category; under / at / over per category for a chosen start date. Done with
+      be-mybudget's budgets (the contract copy refreshed, with the recurring and import codes):
+      "Budgets" in the menu; a list with name and status filters; a new page and an edit page
+      (`/budgets/:id/edit`, the owner's choice) with category lines searched by typing (the
+      transactions' search, now shared as `CategorySearchField`), where a category another line
+      already covers is not suggested; the budget's page shows its details and its progress for
+      a start date in the URL (suggested from the period) with "Include planned", as the backend
+      calculates it; close / reopen on the edit page.
 - [ ] **Recurring transactions** (needs the backend's feature): rules that create planned
       transactions; asking for the exchange rate when one is saved.
 - [ ] **Import bank files** (needs the backend's feature).
@@ -201,8 +205,9 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       `PATCH /status` per row from the browser.
 - [ ] **Second language:** a Spanish translation file next to the English one, and a language
       picker (or the browser's language).
-- [ ] **Uncategorized inbox:** a view of the transactions that still need a category
-      (`uncategorized=true`) to categorize them quickly.
+- [ ] **Generated API types:** generate the TypeScript types from the backend's OpenAPI
+      (`npx openapi-typescript http://localhost:8082/v3/api-docs -o src/api/schema.d.ts`)
+      instead of writing them by hand, as the backend suggests. The owner decides.
 
 
 - [ ] **Change the base currency** (needs the backend's feature).

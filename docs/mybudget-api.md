@@ -2,7 +2,7 @@
 
 What the mybudget backend (`../be-mybudget`, Spring, `http://localhost:8082` locally) offers this
 app: endpoints, shapes, error codes and the rules the UI must follow. Taken from the backend's
-`FRONTEND.md` on 2026-12-20; **the backend's file is the source of truth**. When the backend
+`FRONTEND.md` on 2026-12-23; **the backend's file is the source of truth**. When the backend
 changes (a new feature, a new endpoint or code), refresh this file from it in the same change
 that uses it.
 
@@ -35,10 +35,12 @@ The login part (gatekeeper) is in [gatekeeper-login.md](gatekeeper-login.md).
 without planned (`PROJECTED`) transactions, in each account's own currency. The list is paged
 (`size` up to 100).
 
+**Home page:** the accounts in groups, by bank or by currency, each with its totals:
+`GET /accounts/groups?by=BANK&active=true&includeProjected=false` (see [Accounts](#accounts)).
+
 **Not available yet** (don't build screens for these, and don't calculate them in the frontend):
 
-- A total across accounts, or income and expense totals by period or category (Reports).
-- Budgets, recurring transactions and importing bank files.
+- A total across all accounts, or income and expense totals by period or category (Reports).
 - Changing the base currency.
 
 ## API basics
@@ -154,6 +156,19 @@ and its limits, to show next to the field:
 | `category.parentCycle` | 422 | `parentId` | A category can't be moved under itself or one of its descendants |
 | `category.nameTaken` | 422 | `name` | Another category at the same level already has this name (closed ones too) |
 | `category.maxDepth` | 422 | `maxDepth` | The category (with its descendants, when moving) would go deeper than `maxDepth` levels |
+| `budget.notFound` | 404 | `id` | Budget doesn't exist or belongs to another user |
+| `budget.nameTaken` | 422 | `name` | Another budget already has this name (closed ones too) |
+| `budget.categoryRepeated` | 422 | `categoryId` | The category is more than once in the budget |
+| `budget.categoryOverlap` | 422 | `categoryId`, `ancestorId` | The budget has a category together with one of its ancestors, which already covers it |
+| `recurringTransaction.notFound` | 404 | `id` | Recurring transaction doesn't exist or belongs to another user |
+| `recurringTransaction.endBeforeStart` | 422 | — | The end date can't be before the start date |
+| `recurringTransaction.inactive` | 422 | — | The rule is closed: reopen it to save or skip |
+| `recurringTransaction.finished` | 422 | — | The rule is past its end date: there is nothing to save or skip |
+| `import.invalidFile` | 422 | — | The file isn't of the chosen format, or it is damaged |
+| `import.invalidRow` | 422 | `line`, `column` | The file has a wrong value in that line and column (the column's name in the file). For `category`: no open category has that path |
+| `import.empty` | 422 | — | The file has no transactions |
+| `import.currencyMismatch` | 422 | `fileCurrency`, `accountCurrency` | The file is from an account in another currency |
+| `import.matchInvalid` | 422 | `transactionId` | The transaction can't be that row (it changed, it doesn't exist or two rows use it): load the preview again |
 | `configuration.unknown` | 422 | `name` | Unknown setting name |
 | `configuration.notFound` | 404 | `id` (the name) | The setting isn't set yet: create it with `POST` |
 | `configuration.alreadySet` | 422 | `name` | The setting is already set. Change it with `PUT`, except the base currency, which can't be changed |
@@ -171,9 +186,12 @@ Not-found codes always follow `<resource>.notFound` with `args.id`.
 |---|---|---|
 | `NotBlank` | — | Required text, can't be empty |
 | `NotNull` | — | Required value |
+| `NotEmpty` | — | The list needs at least one element |
 | `Size` | `min`, `max` | Text length between `min` and `max` |
 | `Positive` | — | Must be greater than 0 |
 | `Digits` | `integer`, `fraction` | At most `integer` digits before the decimal point and `fraction` after it |
+
+In a list, the field name has the position (from 0): `"categories[1].amount"`.
 
 **What is never translated:** user data (account, category and budget names, descriptions,
 bank names). Currency names can be shown in the user's language with
@@ -183,7 +201,7 @@ calculation (allowed).
 
 ## Creating and updating
 
-- **Idempotency:** creating a transaction or a transfer requires an `Idempotency-Key` header
+- **Idempotency:** creating a transaction (also from a recurring one) or a transfer requires an `Idempotency-Key` header
   with a UUID (`crypto.randomUUID()`). Generate it **once per user action** and send the same
   key on every retry of that action; a new action gets a new key. A retry with the same key
   returns the already-created transaction (also `201`) instead of a duplicate. A missing key or
@@ -265,15 +283,18 @@ necessary and approved by the project owner.
     reopens only that category, and only if its parent is open. Warn the user before closing
     a category with children, and reload the tree afterwards.
   - Pickers (e.g. for a transaction) should use `GET /categories?active=true`.
-- **Budgets** (**not available yet**): a user can have several, each with a unique name, a period (`WEEKLY`,
-  `MONTHLY`, `YEARLY`) and a planned amount per category. The start date is **not stored**:
-  the user picks it when checking the budget, and the backend shows each category as under,
-  at or over budget. Deleting is a soft delete (`active = false`); the name of a deleted
-  budget stays taken.
-- **Recurring transactions** (**not available yet**): rules (`DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`) that create
-  `PROJECTED` transactions. The rule has no exchange rate: when a transaction from the rule
-  is saved, the UI asks for it only if the account's currency differs from the base currency
-  (otherwise the backend sets it to 1).
+- **Budgets:** a user can have several, each with a unique name, a period (`WEEKLY`, `MONTHLY`,
+  `YEARLY`) and a planned amount per category, always in the **base currency**. The start date is
+  **not stored**: the user picks it when checking the budget, and the backend shows each category
+  as under, at or over budget. Budgets are closed with `active = false`, not deleted; a closed
+  budget keeps its name taken.
+  - **A category covers everything under it**, so a budget can't have a category together with one
+    of its ancestors or descendants. In the picker, once a category is chosen, disable its
+    ancestors and descendants (siblings are fine). Different budgets don't affect each other.
+  - When only the children are budgeted, what is recorded directly in the parent isn't in the budget.
+- **Recurring transactions:** rules (`DAILY`, `WEEKLY`, `MONTHLY`, `YEARLY`) to create `PROJECTED`
+  transactions, e.g. the rent. **Nothing is created automatically:** show the rules that are due,
+  and the user saves or skips each one. A rule is never a transfer.
 
 ## Endpoints
 
@@ -450,6 +471,167 @@ The other endpoints return a single category (`CategoryResponse`), without `chil
 
 There is no delete: categories are closed. `name` max 120 characters, `description` max 255
 (blank is saved as `null`).
+
+### Budgets
+
+Response (`BudgetResponse`). Amounts are in the user's base currency; `total` is the sum of the
+planned amounts and `categories` come sorted by name:
+
+```json
+{ "id": 1, "name": "Home", "period": "MONTHLY", "active": true, "version": 0, "total": "650.0000",
+  "categories": [
+    { "category": { "id": 5, "name": "Food" }, "amount": "500.0000" },
+    { "category": { "id": 9, "name": "Transport" }, "amount": "150.0000" } ] }
+```
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| `GET` | `/budgets` | — | Paged, sorted by `name` by default. Optional `active` and `name` filters. Amounts are rounded. |
+| `GET` | `/budgets/{id}` | — | Exact amounts: use it for the edit form. |
+| `POST` | `/budgets` | `{ name, period, categories: [{ categoryId, amount }] }` | `201`. At least one category; amounts greater than 0. |
+| `PUT` | `/budgets/{id}` | `{ name, period, categories, version }` | Send everything: `categories` **replaces** the whole list. |
+| `PATCH` | `/budgets/{id}/active` | `{ active, version }` | Closes (`false`) or reopens (`true`) the budget. |
+| `GET` | `/budgets/{id}/progress` | — | `startDate` (`YYYY-MM-DD`, required) and `includeProjected` (default **`false`**, unlike the account balance). |
+
+`GET /budgets/1/progress?startDate=2026-12-15`:
+
+```json
+{ "id": 1, "name": "Home", "period": "MONTHLY", "startDate": "2026-12-15", "endDate": "2027-01-14",
+  "planned": "650.0000", "spent": "560.0000", "remaining": "90.0000", "status": "UNDER",
+  "categories": [
+    { "category": { "id": 5, "name": "Food" }, "planned": "500.0000", "spent": "520.0000",
+      "remaining": "-20.0000", "status": "OVER" },
+    { "category": { "id": 9, "name": "Transport" }, "planned": "150.0000", "spent": "40.0000",
+      "remaining": "110.0000", "status": "UNDER" } ] }
+```
+
+- **Period:** one week, month or year from `startDate`; `endDate` is included. Suggest a start date
+  (e.g. the 1st of the month) and let the user change it.
+- **`spent`** is outflows − inflows, so a refund lowers it (it can be negative), each transaction
+  converted with its own exchange rate. Transfers and initial balances never count. The totals only
+  cover the budget's categories: other spending isn't included.
+- **`status`:** `UNDER`, `AT` or `OVER`. Use it as it comes, don't compare the amounts: they are
+  rounded to `amountDecimals`. `remaining` is negative when over budget.
+- **Closed categories:** a new one must be open, but one closed later stays in the budget and counts:
+  show it in the edit form even if it isn't in the picker.
+- **Moved categories:** moving a category under another one of the same budget is allowed; its
+  spending counts only once. The budget's next `PUT` answers `422 budget.categoryOverlap` until one
+  of them is removed.
+- `name` max 120 characters. `422` codes: `configuration.baseCurrencyMissing` (on create),
+  `category.unknown`, `category.inactive` and the `budget.*` codes.
+
+### Recurring transactions
+
+Response (`RecurringTransactionResponse`):
+
+```json
+{ "id": 3,
+  "account": { "id": 1, "name": "Bank",
+               "currency": { "code": "CRC", "name": "Costa Rican colón", "symbol": "₡" } },
+  "description": "Rent", "type": "OUTFLOW", "amount": "250000.0000",
+  "category": { "id": 5, "name": "Home" }, "frequency": "MONTHLY",
+  "startDate": "2027-01-31", "endDate": null, "nextDate": "2027-02-28",
+  "active": true, "version": 1 }
+```
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| `GET` | `/recurring-transactions` | — | Paged, soonest `nextDate` first. Optional filters, all combined: `active`, `accountId`, `description` (part of it, like the name search) and `dueUntil` (`YYYY-MM-DD`: next date up to that day, included; without finished ones). Amounts are rounded. |
+| `GET` | `/recurring-transactions/{id}` | — | Exact `amount`: use it for the edit form. |
+| `POST` | `/recurring-transactions` | `{ accountId, description, type, amount, categoryId?, frequency, startDate, endDate? }` | `201`. The account must be open. |
+| `PUT` | `/recurring-transactions/{id}` | `{ description, type, amount, categoryId?, frequency, startDate, endDate?, version }` | Send all fields: a missing optional field is cleared. The account can't change. |
+| `PATCH` | `/recurring-transactions/{id}/active` | `{ active, version }` | Closes (`false`) or reopens (`true`) the rule. |
+| `POST` | `/recurring-transactions/{id}/transactions` | `{ amount?, exchangeRate?, version }` | `201` with the created `TransactionResponse`. Needs the `Idempotency-Key` header. Saves the transaction of `nextDate` as `PROJECTED` and moves the rule to its following date. |
+| `POST` | `/recurring-transactions/{id}/skip` | `{ version }` | Moves the rule to its following date without creating anything. Returns the rule. |
+
+- **Due list:** `GET /recurring-transactions?active=true&dueUntil=<today>`, with "save" and "skip" on
+  each row. A rule that is several dates behind is saved or skipped once per date. The user can
+  also save future dates early, to plan ahead.
+- **After saving, reload the rule:** its `version` and `nextDate` changed, and the next save needs the
+  new version. A retry with the same `Idempotency-Key` (and the old version) returns the same
+  transaction and doesn't move the rule again.
+- **`amount`** when saving is only for that transaction (e.g. this month's electricity bill); leave
+  it out to use the rule's. **`exchangeRate`:** ask for it, as required, only when the account's
+  currency isn't the base currency.
+- The created transaction is a normal one: when it happens, change its status to `PENDING`. Editing
+  or closing the rule doesn't change it, and it has no link back to the rule.
+- **`endDate`** is optional ("repeats until I stop it" when empty) and included. After the last date
+  `nextDate` is `null`: show the rule as "Finished". A later `endDate` (or none) continues it.
+- **Dates** are counted from `startDate`: a monthly rule from the 31st uses the last day of shorter
+  months. Changing `startDate` **restarts** the rule from it: warn the user, since dates already saved
+  could come again. Changing only `frequency` continues from the current `nextDate`.
+- **Closed account or category:** the rule stays, but saving answers `422 account.inactive` or
+  `category.inactive`: offer to edit the rule (another category) or close it.
+- `description` max 255 characters. `422` codes: `account.unknown`, `account.inactive`,
+  `category.unknown`, `category.inactive`, the `recurringTransaction.*` codes and, when saving,
+  `configuration.baseCurrencyMissing` and `transaction.exchangeRateRequired`.
+
+### Import
+
+Loads an account's transactions from a file, in two steps.
+
+**1. Preview:** `POST /accounts/{id}/imports/preview`, as `multipart/form-data` with `file` (max 1 MB)
+and `format`: `BAC` (Costa Rica, the statement in `.xls`) or `CUSTOM` (below). It saves nothing. Don't
+set the `Content-Type` by hand: the browser adds it from the `FormData`.
+
+```json
+{ "rows": [
+  { "status": "MATCHED", "date": "2026-12-02", "description": "DLC*UBER EATS SAN JOSE",
+    "type": "OUTFLOW", "amount": "15270.0800", "exchangeRate": null, "category": null,
+    "bankReference": "120100000", "bankDescription": "DLC*UBER EATS SAN JOSE",
+    "transactionId": 7,
+    "matches": [ { "id": 7, "date": "2026-12-01", "description": "Uber Eats",
+                   "category": { "id": 5, "name": "Express" }, "status": "PENDING",
+                   "transferTransactionId": null } ] } ] }
+```
+
+- `status`: `NEW` (it will be created), `MATCHED` (the user probably recorded it already:
+  `transactionId` is the suggested one) or `IMPORTED` (already imported: show it disabled).
+- `matches` are all the transactions the row can be, the most likely first (also for a `NEW` row, when
+  another row fits it better). Let the user choose another one, or none to create it.
+
+**2. Save:** `POST /accounts/{id}/imports` with the rows the user confirmed. All or none are saved.
+
+```json
+{ "exchangeRate": "510.25",
+  "rows": [ { "date": "2026-12-02", "description": "Uber Eats", "type": "OUTFLOW",
+              "amount": "15270.0800", "exchangeRate": null, "categoryId": 5,
+              "bankReference": "120100000", "bankDescription": "DLC*UBER EATS SAN JOSE",
+              "transactionId": null } ] }
+```
+
+Answers `{ "created": 10, "matched": 4, "skipped": 0 }`.
+
+- **Leave out** the rows the user doesn't want. `transactionId` set = it is that transaction; `null` =
+  create it.
+- The user can edit `description`, `categoryId` and `exchangeRate` of a new row. **Send the other fields
+  exactly as they came:** they tell the bank's movements apart. A category is optional; offer only open
+  ones.
+- **A matched transaction** keeps its own date, description, category and rate; it only gets the
+  bank's data and the status `RECONCILED`. New ones are `RECONCILED` too.
+- **`exchangeRate`:** ask for one for the whole file, as required, only when the account's currency isn't
+  the base currency; a row's own rate wins.
+- **Transfers and card payments** not recorded yet come as `NEW`: warn the user to leave them out and
+  record the transfer, or they count as an expense. A recorded transfer is matched like any other
+  transaction (`transferTransactionId` isn't `null`), one side in each account's file.
+- **Safe to retry** (no `Idempotency-Key`): rows already imported are skipped and counted in
+  `skipped`, also when two files overlap.
+- `422` codes: `account.inactive`, the `import.*` codes and, when saving, `category.unknown`,
+  `category.inactive`, `configuration.baseCurrencyMissing` and `transaction.exchangeRateRequired`. A
+  file over 1 MB is `413 request.invalid`.
+
+**The `CUSTOM` format** is a CSV, separated by commas or semicolons (Excel's in Spanish), with the
+column names in the first line, in any order. Offer it as a template to download:
+
+```csv
+date,description,type,amount,exchangeRate,category,bankReference,bankDescription
+2026-12-01,Uber Eats,OUTFLOW,15270.08,,Comida > Express,120100000,DLC*UBER EATS SAN JOSE
+2026-12-15,Salary,INFLOW,500000,,,,
+```
+
+`date` (`YYYY-MM-DD`), `description`, `type` (`INFLOW` or `OUTFLOW`) and `amount` are required. Numbers have
+a decimal **point** and no thousands separator. `category` is the path of an open category from its
+root. Without `bankDescription`, the description is used.
 
 ### Configuration
 

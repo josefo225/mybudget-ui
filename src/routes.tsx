@@ -14,6 +14,14 @@ import { CategoryPage } from './categories/CategoryPage.tsx'
 import { newCategoryAction, newCategoryLoader } from './categories/newCategoryRoute.ts'
 import { NewCategoryPage } from './categories/NewCategoryPage.tsx'
 import { callbackLoader, requireLogin } from './auth/authRoutes.ts'
+import { budgetEditAction, budgetEditLoader } from './budgets/budgetEditRoute.ts'
+import { BudgetEditPage } from './budgets/BudgetEditPage.tsx'
+import { budgetLoader } from './budgets/budgetRoute.ts'
+import { BudgetPage } from './budgets/BudgetPage.tsx'
+import { budgetsLoader } from './budgets/budgetsLoader.ts'
+import { BudgetsPage } from './budgets/BudgetsPage.tsx'
+import { newBudgetAction, newBudgetLoader } from './budgets/newBudgetRoute.ts'
+import { NewBudgetPage } from './budgets/NewBudgetPage.tsx'
 import { BaseCurrencyPage } from './configuration/BaseCurrencyPage.tsx'
 import { requireBaseCurrency } from './configuration/requireBaseCurrency.ts'
 import { SettingsPage } from './configuration/SettingsPage.tsx'
@@ -93,6 +101,20 @@ export const routes: RouteObject[] = [
             loader: categoryLoader,
             action: categoryAction,
             element: <CategoryPage />,
+          },
+          { path: 'budgets', loader: budgetsLoader, element: <BudgetsPage /> },
+          {
+            path: 'budgets/new',
+            loader: newBudgetLoader,
+            action: newBudgetAction,
+            element: <NewBudgetPage />,
+          },
+          { path: 'budgets/:id', loader: budgetLoader, element: <BudgetPage /> },
+          {
+            path: 'budgets/:id/edit',
+            loader: budgetEditLoader,
+            action: budgetEditAction,
+            element: <BudgetEditPage />,
           },
           { path: 'transactions', loader: transactionsLoader, element: <TransactionsPage /> },
           {

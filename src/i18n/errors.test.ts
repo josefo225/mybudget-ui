@@ -34,6 +34,19 @@ const errorCodes = [
   'category.parentCycle',
   'category.nameTaken',
   'category.maxDepth',
+  'budget.notFound',
+  'budget.nameTaken',
+  'budget.categoryRepeated',
+  'budget.categoryOverlap',
+  'recurringTransaction.notFound',
+  'recurringTransaction.endBeforeStart',
+  'recurringTransaction.inactive',
+  'recurringTransaction.finished',
+  'import.invalidFile',
+  'import.invalidRow',
+  'import.empty',
+  'import.currencyMismatch',
+  'import.matchInvalid',
   'configuration.unknown',
   'configuration.notFound',
   'configuration.alreadySet',
@@ -43,7 +56,7 @@ const errorCodes = [
   'conflict.data',
   'server.error',
 ]
-const fieldCodes = ['NotBlank', 'NotNull', 'Size', 'Positive', 'Digits']
+const fieldCodes = ['NotBlank', 'NotNull', 'NotEmpty', 'Size', 'Positive', 'Digits']
 
 describe('error translation', () => {
   it.each(errorCodes)('has a message for the error code %s', (code) => {
