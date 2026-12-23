@@ -35,6 +35,7 @@ describe('AppLayout', () => {
     expect(navigation().getByRole('link', { name: 'Recurring' })).toHaveAttribute('href', '/recurring')
     expect(navigation().getByRole('link', { name: 'Categories' })).toHaveAttribute('href', '/categories')
     expect(navigation().getByRole('link', { name: 'Budgets' })).toHaveAttribute('href', '/budgets')
+    expect(navigation().getByRole('link', { name: 'Reports' })).toHaveAttribute('href', '/reports/expenses')
     expect(navigation().getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/settings')
   })
 

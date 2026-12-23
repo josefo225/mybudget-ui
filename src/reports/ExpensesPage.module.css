@@ -1,0 +1,17 @@
+/* A category's row, indented by its level in the tree (the deepest is 4). */
+.level2 {
+  padding-left: 1.75rem;
+}
+
+.level3 {
+  padding-left: 3.5rem;
+}
+
+.level4 {
+  padding-left: 5.25rem;
+}
+
+/* A parent's total stands out from its subcategories'. */
+.parent {
+  font-weight: 600;
+}
