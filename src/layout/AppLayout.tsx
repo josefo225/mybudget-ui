@@ -15,6 +15,7 @@ const SECTIONS: { to: string; icon: IconName; label: MessageKey }[] = [
   { to: '/', icon: 'home', label: 'nav.home' },
   { to: '/accounts', icon: 'accounts', label: 'nav.accounts' },
   { to: '/transactions', icon: 'transactions', label: 'nav.transactions' },
+  { to: '/recurring', icon: 'repeat', label: 'nav.recurring' },
   { to: '/categories', icon: 'categories', label: 'nav.categories' },
   { to: '/budgets', icon: 'budget', label: 'nav.budgets' },
   { to: '/settings', icon: 'settings', label: 'nav.settings' },

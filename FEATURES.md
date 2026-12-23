@@ -183,8 +183,14 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       already covers is not suggested; the budget's page shows its details and its progress for
       a start date in the URL (suggested from the period) with "Include planned", as the backend
       calculates it; close / reopen on the edit page.
-- [ ] **Recurring transactions** (needs the backend's feature): rules that create planned
-      transactions; asking for the exchange rate when one is saved.
+- [x] **Recurring transactions** (needs the backend's feature): rules that create planned
+      transactions; asking for the exchange rate when one is saved. Done with be-mybudget's
+      recurring transactions, in two views (the owner's choice): the due page (`/recurring`,
+      "Recurring" in the menu) lists the open rules due until a chosen day (today by default),
+      each to save as planned (this time's amount may differ, empty uses the rule's; the rate
+      only in another currency; an idempotency key per action) or skip after confirming; the
+      rules pages (`/recurring/rules`) list, create and edit them (the account fixed, a warning
+      that a new first date restarts the rule), with close / reopen last.
 - [ ] **Import bank files** (needs the backend's feature).
 
 

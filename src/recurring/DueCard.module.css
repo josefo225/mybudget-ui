@@ -1,0 +1,19 @@
+/* A due rule's date, amount and details on one line, wrapping on phones. */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-3);
+}
+
+.date {
+  font-weight: 600;
+}
+
+/* Save, skip and edit side by side. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}

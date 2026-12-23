@@ -67,6 +67,13 @@ const ICONS = {
       <circle cx="15" cy="17" r="2.5" />
     </>
   ),
+  repeat: (
+    <>
+      <path d="M4 12a7 7 0 0 1 12-4.9M20 12a7 7 0 0 1-12 4.9" />
+      <path d="M16.5 3.5v4h-4M7.5 20.5v-4h4" />
+    </>
+  ),
+  forward: <path d="M5 6l6 6-6 6M13 6l6 6-6 6" />,
   budget: (
     <>
       <path d="M11 5a8 8 0 1 0 8 8h-8z" {...DUO} />

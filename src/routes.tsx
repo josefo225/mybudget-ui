@@ -24,6 +24,14 @@ import { newBudgetAction, newBudgetLoader } from './budgets/newBudgetRoute.ts'
 import { NewBudgetPage } from './budgets/NewBudgetPage.tsx'
 import { BaseCurrencyPage } from './configuration/BaseCurrencyPage.tsx'
 import { requireBaseCurrency } from './configuration/requireBaseCurrency.ts'
+import { dueAction, dueLoader } from './recurring/dueRoute.ts'
+import { DuePage } from './recurring/DuePage.tsx'
+import { newRuleAction, newRuleLoader } from './recurring/newRuleRoute.ts'
+import { NewRulePage } from './recurring/NewRulePage.tsx'
+import { ruleAction, ruleLoader } from './recurring/ruleRoute.ts'
+import { RulePage } from './recurring/RulePage.tsx'
+import { rulesLoader } from './recurring/rulesLoader.ts'
+import { RulesPage } from './recurring/RulesPage.tsx'
 import { SettingsPage } from './configuration/SettingsPage.tsx'
 import { settingsAction, settingsLoader } from './configuration/settingsRoute.ts'
 import { welcomeAction, welcomeLoader } from './configuration/welcomeRoute.ts'
@@ -116,6 +124,15 @@ export const routes: RouteObject[] = [
             action: budgetEditAction,
             element: <BudgetEditPage />,
           },
+          { path: 'recurring', loader: dueLoader, action: dueAction, element: <DuePage /> },
+          { path: 'recurring/rules', loader: rulesLoader, element: <RulesPage /> },
+          {
+            path: 'recurring/rules/new',
+            loader: newRuleLoader,
+            action: newRuleAction,
+            element: <NewRulePage />,
+          },
+          { path: 'recurring/rules/:id', loader: ruleLoader, action: ruleAction, element: <RulePage /> },
           { path: 'transactions', loader: transactionsLoader, element: <TransactionsPage /> },
           {
             path: 'transactions/new',
