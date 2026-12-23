@@ -67,6 +67,12 @@ const ICONS = {
       <circle cx="15" cy="17" r="2.5" />
     </>
   ),
+  budget: (
+    <>
+      <path d="M11 5a8 8 0 1 0 8 8h-8z" {...DUO} />
+      <path d="M11 5a8 8 0 1 0 8 8h-8zM14 2.5a7.5 7.5 0 0 1 7.5 7.5H14z" />
+    </>
+  ),
   calendar: (
     <>
       <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" {...DUO} />
