@@ -48,6 +48,7 @@ import { NewTransferPage } from './transfers/NewTransferPage.tsx'
 import { transferAction, transferLoader } from './transfers/transferRoute.ts'
 import { TransferPage } from './transfers/TransferPage.tsx'
 import { accountTransactionsLoader } from './transactions/accountTransactionsLoader.ts'
+import { bulkStatusAction } from './transactions/bulkStatusRoute.ts'
 import { AccountTransactionsPage } from './transactions/AccountTransactionsPage.tsx'
 import { newTransactionAction, newTransactionLoader } from './transactions/newTransactionRoute.ts'
 import { NewTransactionPage } from './transactions/NewTransactionPage.tsx'
@@ -98,6 +99,8 @@ export const routes: RouteObject[] = [
           {
             path: 'accounts/:id/transactions',
             loader: accountTransactionsLoader,
+            // Changes the status of the rows selected.
+            action: bulkStatusAction,
             element: <AccountTransactionsPage />,
           },
           {
@@ -143,7 +146,13 @@ export const routes: RouteObject[] = [
             element: <NewRulePage />,
           },
           { path: 'recurring/rules/:id', loader: ruleLoader, action: ruleAction, element: <RulePage /> },
-          { path: 'transactions', loader: transactionsLoader, element: <TransactionsPage /> },
+          {
+            path: 'transactions',
+            loader: transactionsLoader,
+            // Changes the status of the rows selected.
+            action: bulkStatusAction,
+            element: <TransactionsPage />,
+          },
           {
             path: 'transactions/new',
             loader: newTransactionLoader,

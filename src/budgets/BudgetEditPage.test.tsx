@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes.tsx'
 import { currencies, jsonResponse, type ApiRequest } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
-import { findLine, line, mockBudgetBackend, suggestions, testBudget } from '../test/budgets.ts'
+import { suggestions } from '../test/categories.ts'
+import { findLine, line, mockBudgetBackend, testBudget } from '../test/budgets.ts'
 import type { BudgetCategory } from './types.ts'
 
 async function renderAt(path: string) {
@@ -201,6 +202,22 @@ describe('edit budget page', () => {
       ],
     })
     expect(JSON.stringify(sent(requests, 'PUT')[0].body)).not.toContain('"exchangeRate":"1')
+  })
+
+  it('saves another category picked in one step, as picking a suggestion does', async () => {
+    const requests = mockBudgetBackend()
+    const user = userEvent.setup()
+    await renderAt('/budgets/1/edit')
+
+    const category = (await findLine(2)).getByRole('combobox', { name: 'Category' })
+    await user.tripleClick(category)
+    await user.paste('Home')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
+    expect(sent(requests, 'PUT')[0].body).toMatchObject({
+      categories: [{ categoryId: 1 }, { categoryId: 3 }],
+    })
   })
 
   it('keeps a closed category that is still in the budget', async () => {

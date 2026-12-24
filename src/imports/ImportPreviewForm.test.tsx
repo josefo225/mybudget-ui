@@ -103,6 +103,23 @@ describe('import confirmation', () => {
     })
   })
 
+  it('saves a category picked in one step, as picking a suggestion does', async () => {
+    const requests = mockImportBackend()
+    const user = userEvent.setup()
+    await renderFor(bank)
+
+    const confirm = await screen.findByRole('region', { name: 'Confirm the rows' })
+    const category = within(within(confirm).getAllByRole('listitem')[1]).getByRole('combobox', {
+      name: 'Category',
+    })
+    await user.tripleClick(category)
+    await user.paste('Food › Groceries')
+    await user.click(within(confirm).getByRole('button', { name: 'Import 2 rows' }))
+
+    await vi.waitFor(() => expect(sent(requests)).toHaveLength(1))
+    expect(sent(requests)[0].body).toMatchObject({ rows: [{ categoryId: null }, { categoryId: 2 }] })
+  })
+
   it('leaves out the rows unchecked, and creates a matched row when told it is none', async () => {
     const requests = mockImportBackend()
     const user = userEvent.setup()

@@ -174,6 +174,21 @@ describe('transaction page', () => {
     await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled())
   })
 
+  it('saves another category picked in one step, as picking a suggestion does', async () => {
+    const requests = mockBackend(transaction())
+    const user = userEvent.setup()
+    await renderAt('/transactions/7')
+
+    const category = await screen.findByRole('combobox', { name: 'Category' })
+    // Picking a suggestion replaces the whole text at once (one change, which turns Save on).
+    await user.tripleClick(category)
+    await user.paste('Home › Furniture')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
+    expect(sent(requests, 'PUT')[0].body).toMatchObject({ categoryId: 4 })
+  })
+
   it('keeps a category closed after it was chosen', async () => {
     mockBackend(transaction({ category: { id: 7, name: 'Old' } }))
 

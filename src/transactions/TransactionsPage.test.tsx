@@ -6,9 +6,16 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Account } from '../accounts/types.ts'
 import { formatDate, formatFlowAmount } from '../money/format.ts'
 import { routes } from '../routes.tsx'
-import { asShown, baseCurrencySetting, currencies, jsonResponse, mockApiRequests } from '../test/api.ts'
+import {
+  asShown,
+  baseCurrencySetting,
+  currencies,
+  jsonResponse,
+  mockApiRequests,
+  type ApiRequest,
+} from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
-import { testTree } from '../test/categories.ts'
+import { suggestions, testTree } from '../test/categories.ts'
 import type { Transaction } from './types.ts'
 
 const [CRC, , USD] = currencies
@@ -78,18 +85,45 @@ function pageOf(content: Transaction[], number = 0, totalPages = 1) {
   return { content, page: { size: 20, number, totalElements: content.length + number * 20, totalPages } }
 }
 
-/** A fake backend: the base currency is set; `/transactions` answers what `list` gives for the URL. */
-function mockBackend(list: (url: URL) => unknown = () => pageOf([lunch, salary, cardPayment])) {
-  return mockApiRequests(({ url }) => {
-    const { pathname } = url
+/**
+ * A fake backend: the base currency is set; `/transactions` answers what `list` gives for the URL,
+ * and `PATCH /transactions/status` what `bulk` gives (by default: each one sent, its version + 1).
+ */
+function mockBackend(
+  list: (url: URL) => unknown = () => pageOf([lunch, salary, cardPayment]),
+  bulk: (request: ApiRequest) => unknown = changeAll,
+) {
+  return mockApiRequests((request) => {
+    const { pathname } = request.url
+    if (pathname.endsWith('/transactions/status') && request.method === 'PATCH') return bulk(request)
     if (pathname.endsWith('/configuration')) return [baseCurrencySetting]
     if (pathname.endsWith('/currencies')) return currencies
     if (pathname.endsWith('/accounts'))
       return { content: [savings, visa], page: { size: 100, number: 0, totalElements: 2, totalPages: 1 } }
     if (pathname.endsWith('/categories')) return testTree()
-    if (pathname.endsWith('/transactions')) return list(url)
+    if (pathname.endsWith('/transactions')) return list(request.url)
     return {}
   })
+}
+
+/** The bulk change's answer: every transaction sent, with the new status and its version + 1. */
+function changeAll({ body }: ApiRequest) {
+  const { status, transactions } = bulkBody(body)
+  return transactions.map(({ id, version }) => transaction({ id, status, version: version + 1 }))
+}
+
+/** The bulk change's body, as the tests read it. */
+function bulkBody(body: unknown): {
+  status: Transaction['status']
+  transactions: { id: number; version: number }[]
+} {
+  if (typeof body === 'object' && body !== null && 'status' in body && 'transactions' in body) {
+    const { status, transactions } = body
+    if (typeof status === 'string' && Array.isArray(transactions)) {
+      return { status: status === 'RECONCILED' ? 'RECONCILED' : 'PENDING', transactions }
+    }
+  }
+  throw new Error('Not a bulk status body')
 }
 
 async function renderAt(path: string) {
@@ -116,8 +150,9 @@ describe('transactions list', () => {
     const accounts = requests.find(({ url }) => url.pathname.endsWith('/accounts'))
     expect(accounts?.url.searchParams.toString()).toBe('size=100')
     expect(screen.getByRole('option', { name: 'Visa (closed)' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Home › Furniture › Room' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Old (closed)' })).toBeInTheDocument()
+    const category = screen.getByRole('combobox', { name: 'Category' })
+    expect(suggestions(category)).toContain('Home › Furniture › Room')
+    expect(suggestions(category)).toContain('Old (closed)')
     const status = screen.getByRole('combobox', { name: 'Status' })
     expect(
       within(status)
@@ -219,6 +254,49 @@ describe('transactions list', () => {
     await vi.waitFor(() => expect(screen.getByRole('combobox', { name: 'Category' })).toBeDisabled())
   })
 
+  it('filters by a category found by typing, and stops when the field is emptied', async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    const router = await renderAt('/transactions?page=2')
+
+    const category = await screen.findByRole('combobox', { name: 'Category' })
+    // "Home" and "Home › Furniture" have subcategories: typing them doesn't search yet.
+    await user.type(category, 'Home › Furniture')
+    expect(router.state.location.search).toBe('?page=2')
+    await user.type(category, ' › Room › Bed')
+
+    await vi.waitFor(() => expect(router.state.location.search).toBe('?categoryId=6'))
+    await vi.waitFor(() => expect(lastQuery(requests)).toBe('categoryId=6'))
+    // The form starts again with the new URL: use the new field (the old one holds the same text).
+    await vi.waitFor(() => expect(screen.getByRole('combobox', { name: 'Category' })).not.toBe(category))
+    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue('Home › Furniture › Room › Bed')
+
+    await user.clear(screen.getByRole('combobox', { name: 'Category' }))
+    await vi.waitFor(() => expect(router.state.location.search).toBe(''))
+    await vi.waitFor(() => expect(lastQuery(requests)).toBe(''))
+  })
+
+  it('filters by a category with subcategories when leaving the field', async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    const router = await renderAt('/transactions')
+
+    await user.type(await screen.findByRole('combobox', { name: 'Category' }), 'Home')
+    expect(router.state.location.search).toBe('')
+    await user.tab()
+
+    await vi.waitFor(() => expect(router.state.location.search).toBe('?categoryId=3'))
+    await vi.waitFor(() => expect(lastQuery(requests)).toBe('categoryId=3'))
+  })
+
+  it('shows the category of the URL, closed ones marked', async () => {
+    mockBackend()
+
+    await renderAt('/transactions?categoryId=7')
+
+    expect(await screen.findByRole('combobox', { name: 'Category' })).toHaveValue('Old (closed)')
+  })
+
   it('searches the description and dates only with the Search button', async () => {
     const requests = mockBackend()
     const user = userEvent.setup()
@@ -272,5 +350,104 @@ describe('transactions list', () => {
     await renderAt('/transactions?dateFrom=nope')
 
     expect(await screen.findByText(/req-400/)).toBeInTheDocument()
+  })
+})
+
+const bulkRequests = (requests: ApiRequest[]) =>
+  requests.filter(({ url, method }) => method === 'PATCH' && url.pathname.endsWith('/transactions/status'))
+
+describe('changing the status of several transactions', () => {
+  it('marks the selected pending ones as reconciled, in one request', async () => {
+    const requests = mockBackend(() =>
+      pageOf([lunch, transaction({ id: 5, description: 'Taxi', version: 2 }), salary]),
+    )
+    const user = userEvent.setup()
+    await renderAt('/transactions')
+
+    expect(await screen.findByRole('checkbox', { name: 'Select Lunch' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Mark/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('checkbox', { name: 'Select Lunch' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Select Taxi' }))
+    expect(screen.getByText('2 selected:')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /as pending/ })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Mark 2 as reconciled' }))
+
+    expect(await screen.findByText('Changed to Reconciled: 2 transaction(s).')).toBeInTheDocument()
+    expect(bulkRequests(requests).map(({ body }) => body)).toEqual([
+      {
+        status: 'RECONCILED',
+        transactions: [
+          { id: 1, version: 0 },
+          { id: 5, version: 2 },
+        ],
+      },
+    ])
+    // The list loaded again, and the selection is gone.
+    await vi.waitFor(() => expect(screen.getByRole('checkbox', { name: 'Select Lunch' })).not.toBeChecked())
+  })
+
+  it('moves planned and reconciled ones to pending together, and pending ones apart', async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    await renderAt('/transactions')
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Select all on this page' }))
+    expect(screen.getByText('3 selected:')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Mark 1 as reconciled' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Mark 2 as pending' }))
+
+    expect(await screen.findByText('Changed to Pending: 2 transaction(s).')).toBeInTheDocument()
+    expect(bulkRequests(requests)[0].body).toEqual({
+      status: 'PENDING',
+      transactions: [
+        { id: 2, version: 0 },
+        { id: 3, version: 0 },
+      ],
+    })
+  })
+
+  it('never offers to select an initial balance', async () => {
+    mockBackend(() => pageOf([lunch, transaction({ id: 9, description: 'Opening', status: 'INITIAL' })]))
+    const user = userEvent.setup()
+    await renderAt('/transactions')
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Select all on this page' }))
+
+    expect(screen.queryByRole('checkbox', { name: 'Select Opening' })).not.toBeInTheDocument()
+    expect(screen.getByText('1 selected:')).toBeInTheDocument()
+  })
+
+  it('names the transaction that changed elsewhere, and changes none', async () => {
+    mockBackend(undefined, () =>
+      jsonResponse(409, { status: 409, code: 'conflict.version', args: { id: 2 }, requestId: 'req-409' }),
+    )
+    const user = userEvent.setup()
+    await renderAt('/transactions')
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Select Salary' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Select Card payment' }))
+    await user.click(screen.getByRole('button', { name: 'Mark 2 as pending' }))
+
+    expect(
+      await screen.findByText('This was changed elsewhere. The page now shows the latest data: try again.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Error id: req-409')).toBeInTheDocument()
+    expect(
+      screen.getByText(`The transaction: Salary (${formatDate('2026-12-15')}). Nothing was changed.`),
+    ).toBeInTheDocument()
+  })
+
+  it('shows a transaction deleted elsewhere on the list, not on the error page', async () => {
+    mockBackend(undefined, () =>
+      jsonResponse(404, { status: 404, code: 'transaction.notFound', args: { id: 1 }, requestId: 'req-404' }),
+    )
+    const user = userEvent.setup()
+    await renderAt('/transactions')
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Select Lunch' }))
+    await user.click(screen.getByRole('button', { name: 'Mark 1 as reconciled' }))
+
+    expect(await screen.findByText('This transaction does not exist (id 1).')).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Transactions' })).toBeInTheDocument()
   })
 })

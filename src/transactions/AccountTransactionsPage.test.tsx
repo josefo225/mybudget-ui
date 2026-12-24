@@ -47,8 +47,10 @@ function pageOf(content: Transaction[]) {
 
 /** A fake backend with the Visa account; `/transactions` answers what `list` gives. */
 function mockBackend(account: Account = visa, list: () => unknown = () => pageOf([lunch])) {
-  return mockApiRequests(({ url }) => {
+  return mockApiRequests(({ url, method }) => {
     const { pathname } = url
+    if (pathname.endsWith('/transactions/status') && method === 'PATCH')
+      return [{ ...lunch, status: 'RECONCILED', version: lunch.version + 1 }]
     if (pathname.endsWith('/configuration')) return [baseCurrencySetting]
     if (pathname.endsWith('/currencies')) return currencies
     if (pathname.endsWith('/categories')) return testTree()
@@ -131,6 +133,23 @@ describe('transactions of one account', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('(closed)')
     expect(screen.queryByRole('link', { name: 'New transaction' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'New transfer' })).not.toBeInTheDocument()
+  })
+
+  it('changes the status of the selected transactions, staying on the account', async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    const router = await renderAt('/accounts/2/transactions')
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Select all on this page' }))
+    await user.click(screen.getByRole('button', { name: 'Mark 1 as reconciled' }))
+
+    expect(await screen.findByText('Changed to Reconciled: 1 transaction(s).')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/accounts/2/transactions')
+    const sent = requests.find(({ method }) => method === 'PATCH')
+    expect(sent?.body).toEqual({
+      status: 'RECONCILED',
+      transactions: [{ id: lunch.id, version: lunch.version }],
+    })
   })
 
   it('shows the error page for an account that does not exist', async () => {

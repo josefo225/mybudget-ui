@@ -12,8 +12,8 @@ import {
   type ApiRequest,
 } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
-import { findLine, line, suggestions, testBudget, testProgress } from '../test/budgets.ts'
-import { testTree } from '../test/categories.ts'
+import { findLine, line, testBudget, testProgress } from '../test/budgets.ts'
+import { suggestions, testTree } from '../test/categories.ts'
 
 const created = testBudget({ id: 9, name: 'Groceries plan' })
 

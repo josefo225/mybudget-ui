@@ -27,3 +27,10 @@ export function testTree(): CategoryNode[] {
     node(7, 'Old', null, { active: false }),
   ]
 }
+
+/** The suggestions of a category field (its datalist), as the user can pick them. */
+export function suggestions(input: HTMLElement): string[] {
+  return input instanceof HTMLInputElement
+    ? Array.from(input.list?.options ?? [], (option) => option.value)
+    : []
+}

@@ -81,13 +81,6 @@ export function testProgress(startDate: string, fields: Partial<BudgetProgress> 
   }
 }
 
-/** The suggestions of a category field (its datalist), as the user can pick them. */
-export function suggestions(input: HTMLElement): string[] {
-  return input instanceof HTMLInputElement
-    ? Array.from(input.list?.options ?? [], (option) => option.value)
-    : []
-}
-
 /**
  * A fake backend with the test budget (id 1) over the test category tree: `PUT` and
  * `PATCH /active` change it (version + 1) unless `change` answers something else (a Response).

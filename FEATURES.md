@@ -222,14 +222,25 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       in the lines that change to its currency and can be applied to all of them; the progress
       shows each category's full name and, for another currency, the plan as written (with a
       tooltip); the lines are boxes in a wider form, and the budgets list has an Edit link.
-- [ ] **Remembered texts** (needs the backend's feature, be-mybudget *Remembered texts*): manage
-      the bank texts the user saved as a description and category; the import uses them.
+- [x] **Change the status of several transactions at once:** in the transactions lists (all, or
+      one account's), select several rows and move them to their next status together (e.g. mark
+      a month's pending ones as reconciled after checking the bank statement), with the same flow
+      as one transaction (planned → pending → reconciled → pending). Needs a backend batch
+      endpoint first (all or nothing, one request, each with its version), rather than one
+      `PATCH /status` per row from the browser.
+      Done with be-mybudget's `PATCH /transactions/status`: a checkbox per row and "select all on
+      this page" (never an initial balance), one button per change the selection allows ("Mark 3 as
+      reconciled", "Mark 2 as pending"), the count saved, and errors naming the transaction.
+- [x] **Bug: changing a category fails** (found 2026-12-23): picking another category from the
+      suggestions on a transaction (or a recurring rule) said "saved" but kept the old one. Done:
+      React 19 resets a hidden input to its `defaultValue` on every render, and the pick's first
+      change re-rendered the form (turning Save on); the category field now keeps the chosen one
+      in state. Tests pick a category in one step on the transaction, rule, budget and import forms.
+
 - [ ] **Import tests through the page:** Vitest 5.1 can't read a jsdom 31 file into the router's
       request (its error calls it a Vitest bug; jsdom 30 then fails in Node's form parser), so the
       import page's preview is tested on the action and the confirmation on its own. When a
       Vitest release fixes it, test preview → confirm → save through the page.
-
-
 - [ ] **Category depth limit from the backend:** the UI hides "Add subcategory" at level 4,
       hardcoded (TEMPORARY in `src/categories/tree.ts`): the real limit is a server setting the
       API doesn't expose (only `422 category.maxDepth` carries it). Needs a backend feature first
@@ -239,12 +250,6 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       "Transfer out" / "Transfer in". A transaction row only has `transferTransactionId`, so it
       needs a backend feature first: the other side's account (id, name) in each
       `TransactionResponse` of a transfer. No extra request per row.
-- [ ] **Change the status of several transactions at once:** in the transactions lists (all, or
-      one account's), select several rows and move them to their next status together (e.g. mark
-      a month's pending ones as reconciled after checking the bank statement), with the same flow
-      as one transaction (planned → pending → reconciled → pending). Needs a backend batch
-      endpoint first (all or nothing, one request, each with its version), rather than one
-      `PATCH /status` per row from the browser.
 - [ ] **Second language:** a Spanish translation file next to the English one, and a language
       picker (or the browser's language).
 - [ ] **Generated API types:** generate the TypeScript types from the backend's OpenAPI
