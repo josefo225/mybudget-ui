@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { routes } from '../routes.tsx'
 import { currencies, jsonResponse, type ApiRequest } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
-import { findLine, line, mockBudgetBackend, suggestions, testBudget } from '../test/budgets.ts'
+import { suggestions } from '../test/categories.ts'
+import { findLine, line, mockBudgetBackend, testBudget } from '../test/budgets.ts'
 import type { BudgetCategory } from './types.ts'
 
 async function renderAt(path: string) {

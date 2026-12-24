@@ -8,7 +8,7 @@ import { formatDate, formatFlowAmount } from '../money/format.ts'
 import { routes } from '../routes.tsx'
 import { asShown, baseCurrencySetting, currencies, jsonResponse, mockApiRequests } from '../test/api.ts'
 import { logInAs } from '../test/auth.ts'
-import { testTree } from '../test/categories.ts'
+import { suggestions, testTree } from '../test/categories.ts'
 import type { Transaction } from './types.ts'
 
 const [CRC, , USD] = currencies
@@ -116,8 +116,9 @@ describe('transactions list', () => {
     const accounts = requests.find(({ url }) => url.pathname.endsWith('/accounts'))
     expect(accounts?.url.searchParams.toString()).toBe('size=100')
     expect(screen.getByRole('option', { name: 'Visa (closed)' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Home › Furniture › Room' })).toBeInTheDocument()
-    expect(screen.getByRole('option', { name: 'Old (closed)' })).toBeInTheDocument()
+    const category = screen.getByRole('combobox', { name: 'Category' })
+    expect(suggestions(category)).toContain('Home › Furniture › Room')
+    expect(suggestions(category)).toContain('Old (closed)')
     const status = screen.getByRole('combobox', { name: 'Status' })
     expect(
       within(status)
@@ -217,6 +218,49 @@ describe('transactions list', () => {
     await vi.waitFor(() => expect(router.state.location.search).toBe('?uncategorized=true'))
     await vi.waitFor(() => expect(lastQuery(requests)).toBe('uncategorized=true'))
     await vi.waitFor(() => expect(screen.getByRole('combobox', { name: 'Category' })).toBeDisabled())
+  })
+
+  it('filters by a category found by typing, and stops when the field is emptied', async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    const router = await renderAt('/transactions?page=2')
+
+    const category = await screen.findByRole('combobox', { name: 'Category' })
+    // "Home" and "Home › Furniture" have subcategories: typing them doesn't search yet.
+    await user.type(category, 'Home › Furniture')
+    expect(router.state.location.search).toBe('?page=2')
+    await user.type(category, ' › Room › Bed')
+
+    await vi.waitFor(() => expect(router.state.location.search).toBe('?categoryId=6'))
+    await vi.waitFor(() => expect(lastQuery(requests)).toBe('categoryId=6'))
+    // The form starts again with the new URL: use the new field (the old one holds the same text).
+    await vi.waitFor(() => expect(screen.getByRole('combobox', { name: 'Category' })).not.toBe(category))
+    expect(screen.getByRole('combobox', { name: 'Category' })).toHaveValue('Home › Furniture › Room › Bed')
+
+    await user.clear(screen.getByRole('combobox', { name: 'Category' }))
+    await vi.waitFor(() => expect(router.state.location.search).toBe(''))
+    await vi.waitFor(() => expect(lastQuery(requests)).toBe(''))
+  })
+
+  it('filters by a category with subcategories when leaving the field', async () => {
+    const requests = mockBackend()
+    const user = userEvent.setup()
+    const router = await renderAt('/transactions')
+
+    await user.type(await screen.findByRole('combobox', { name: 'Category' }), 'Home')
+    expect(router.state.location.search).toBe('')
+    await user.tab()
+
+    await vi.waitFor(() => expect(router.state.location.search).toBe('?categoryId=3'))
+    await vi.waitFor(() => expect(lastQuery(requests)).toBe('categoryId=3'))
+  })
+
+  it('shows the category of the URL, closed ones marked', async () => {
+    mockBackend()
+
+    await renderAt('/transactions?categoryId=7')
+
+    expect(await screen.findByRole('combobox', { name: 'Category' })).toHaveValue('Old (closed)')
   })
 
   it('searches the description and dates only with the Search button', async () => {

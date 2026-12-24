@@ -18,8 +18,12 @@ type CategorySearchFieldProps = {
   /** Whether a category must be chosen (otherwise empty means none). */
   required?: boolean
   error: ApiFieldError | undefined
-  /** Called with the category chosen (null when none) as the text changes. */
-  onChoose?: (id: number | null) => void
+  /** Called with the category chosen (null when none) and the text typed, as the text changes. */
+  onChoose?: (id: number | null, typed: string) => void
+  /** Called when the field loses the focus. */
+  onBlur?: () => void
+  /** Off, and not sent (e.g. while another filter rules it out). */
+  disabled?: boolean
   /** The hidden fields' names, when a form has several of these (one per row). */
   names?: { id: string; name: string }
 }
@@ -40,6 +44,8 @@ export function CategorySearchField({
   required,
   error,
   onChoose,
+  onBlur,
+  disabled,
   names = DEFAULT_NAMES,
 }: CategorySearchFieldProps) {
   const ids = { input: useId(), list: useId(), hint: useId(), error: useId() }
@@ -58,7 +64,7 @@ export function CategorySearchField({
       id.value = option ? String(option.id) : ''
       name.value = option?.name ?? ''
     }
-    onChoose?.(option?.id ?? null)
+    onChoose?.(option?.id ?? null, typed)
   }
 
   return (
@@ -70,8 +76,10 @@ export function CategorySearchField({
         list={ids.list}
         autoComplete="off"
         required={required}
+        disabled={disabled}
         defaultValue={start?.label ?? ''}
         onChange={handleChange}
+        onBlur={onBlur}
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy || undefined}
       />
@@ -82,8 +90,20 @@ export function CategorySearchField({
           </option>
         ))}
       </datalist>
-      <input ref={refs.id} type="hidden" name={names.id} defaultValue={start ? String(start.id) : ''} />
-      <input ref={refs.name} type="hidden" name={names.name} defaultValue={start?.name ?? ''} />
+      <input
+        ref={refs.id}
+        type="hidden"
+        name={names.id}
+        disabled={disabled}
+        defaultValue={start ? String(start.id) : ''}
+      />
+      <input
+        ref={refs.name}
+        type="hidden"
+        name={names.name}
+        disabled={disabled}
+        defaultValue={start?.name ?? ''}
+      />
       {hint && (
         <p id={ids.hint} className={page.hint}>
           {hint}

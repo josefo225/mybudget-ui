@@ -1,5 +1,7 @@
+import { useRef } from 'react'
 import { Form, Link, useSearchParams, useSubmit, type SubmitFunction } from 'react-router'
 import type { Account } from '../accounts/types.ts'
+import { CategorySearchField } from '../categories/CategorySearchField.tsx'
 import { pathLabel, placeAll } from '../categories/tree.ts'
 import type { CategoryNode } from '../categories/types.ts'
 import { Icon } from '../components/Icon.tsx'
@@ -25,8 +27,9 @@ function submitAtOnce(submit: SubmitFunction, form: HTMLFormElement | null) {
 }
 
 /**
- * The form's values for the URL: without the empty ones (each filter's default is left out), and
- * without a category when only uncategorized transactions are asked (together they match nothing).
+ * The form's values for the URL: without the empty ones (each filter's default is left out), without
+ * the category's name (its id is the filter), and without a category when only uncategorized
+ * transactions are asked (together they match nothing).
  */
 function filterParams(form: HTMLFormElement): URLSearchParams {
   const params = new URLSearchParams()
@@ -35,6 +38,7 @@ function filterParams(form: HTMLFormElement): URLSearchParams {
       params.append(name, value)
     }
   }
+  params.delete('categoryName')
   if (params.has('uncategorized')) {
     params.delete('categoryId')
   }
@@ -43,7 +47,8 @@ function filterParams(form: HTMLFormElement): URLSearchParams {
 
 /**
  * Filters as a GET form: searching puts them in the URL and starts again at the first page.
- * Selects and the checkbox search at once; the description and dates wait for Search.
+ * Selects, the checkbox and picking a category search at once; the description and dates wait for
+ * Search.
  */
 export function TransactionFilters({
   accounts,
@@ -56,10 +61,23 @@ export function TransactionFilters({
   const size = searchParams.get('size')
   const uncategorized = searchParams.get('uncategorized') === 'true'
   const value = (name: string) => searchParams.get(name) ?? ''
+  const formRef = useRef<HTMLFormElement>(null)
+  const categoryId = value('categoryId')
+  const options = placeAll(categories).map(({ node, path }) => ({
+    id: node.id,
+    name: node.name,
+    label: node.active ? pathLabel(path) : t('transactions.filter.closed', { name: pathLabel(path) }),
+  }))
+  // The category the field holds now ("" for none), as the form would send it.
+  const chosenNow = () => {
+    const field = formRef.current?.elements.namedItem('categoryId')
+    return field instanceof HTMLInputElement && !field.disabled ? field.value : ''
+  }
 
   return (
     <search aria-label={t('transactions.filters')}>
       <Form
+        ref={formRef}
         method="get"
         className={styles.filters}
         onSubmit={(event) => {
@@ -85,23 +103,30 @@ export function TransactionFilters({
             </select>
           </label>
         )}
-        <label>
-          {t('transactions.filter.category')}
-          {/* Uncategorized: no category to choose (a disabled field isn't sent). */}
-          <select
-            name="categoryId"
-            defaultValue={value('categoryId')}
-            disabled={uncategorized}
-            onChange={(event) => submitAtOnce(submit, event.currentTarget.form)}
-          >
-            <option value="">{t('transactions.filter.anyCategory')}</option>
-            {placeAll(categories).map(({ node, path }) => (
-              <option key={node.id} value={node.id}>
-                {node.active ? pathLabel(path) : t('transactions.filter.closed', { name: pathLabel(path) })}
-              </option>
-            ))}
-          </select>
-        </label>
+        {/*
+          Searches at once when a category without subcategories is picked or the field is emptied;
+          one with subcategories (its path may go on) when leaving the field. Not while typing: a new
+          URL starts the form again. Uncategorized: no category to choose (a disabled field isn't sent).
+        */}
+        <CategorySearchField
+          label={t('transactions.filter.category')}
+          options={options}
+          initialId={categoryId ? Number(categoryId) : null}
+          disabled={uncategorized}
+          error={undefined}
+          onChoose={(id, typed) => {
+            const done =
+              id === null ? typed === '' : !options.some(({ label }) => label.startsWith(`${typed} › `))
+            if (done && chosenNow() !== categoryId) {
+              submitAtOnce(submit, formRef.current)
+            }
+          }}
+          onBlur={() => {
+            if (chosenNow() !== categoryId) {
+              submitAtOnce(submit, formRef.current)
+            }
+          }}
+        />
         <label>
           {t('transactions.filter.type')}
           <select

@@ -110,7 +110,6 @@ export const en = {
   'transactions.filter.account': 'Account',
   'transactions.filter.anyAccount': 'Any account',
   'transactions.filter.category': 'Category',
-  'transactions.filter.anyCategory': 'Any category',
   'transactions.filter.closed': '{name} (closed)',
   'transactions.filter.type': 'Type',
   'transactions.filter.anyType': 'Any type',

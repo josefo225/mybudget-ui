@@ -108,6 +108,9 @@ export function TransactionPage() {
       )}
       {reconciled && !transfer && <p className={page.hint}>{t('transaction.reconciledHint')}</p>}
 
+      {/* First, since changing the status is the usual action. An initial balance's status never changes. */}
+      {!initial && <TransactionStatusForm transaction={transaction} />}
+
       {editable && (
         <TransactionEditForm
           transaction={transaction}
@@ -116,9 +119,6 @@ export function TransactionPage() {
           baseDecimals={amountDecimals}
         />
       )}
-
-      {/* An initial balance's status never changes. */}
-      {!initial && <TransactionStatusForm transaction={transaction} />}
 
       {/* Last: deleting is permanent. */}
       {editable && (
