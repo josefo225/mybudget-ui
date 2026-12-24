@@ -231,9 +231,11 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       Done with be-mybudget's `PATCH /transactions/status`: a checkbox per row and "select all on
       this page" (never an initial balance), one button per change the selection allows ("Mark 3 as
       reconciled", "Mark 2 as pending"), the count saved, and errors naming the transaction.
-- [ ] **Bug: changing a category fails** (found 2026-12-23): to look into after *Change the
-      status of several transactions at once*. Details to collect first: which screen, what was
-      changed, and the error shown (with its error id).
+- [x] **Bug: changing a category fails** (found 2026-12-23): picking another category from the
+      suggestions on a transaction (or a recurring rule) said "saved" but kept the old one. Done:
+      React 19 resets a hidden input to its `defaultValue` on every render, and the pick's first
+      change re-rendered the form (turning Save on); the category field now keeps the chosen one
+      in state. Tests pick a category in one step on the transaction, rule, budget and import forms.
 
 - [ ] **Import tests through the page:** Vitest 5.1 can't read a jsdom 31 file into the router's
       request (its error calls it a Vitest bug; jsdom 30 then fails in Node's form parser), so the
