@@ -222,12 +222,15 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       in the lines that change to its currency and can be applied to all of them; the progress
       shows each category's full name and, for another currency, the plan as written (with a
       tooltip); the lines are boxes in a wider form, and the budgets list has an Edit link.
-- [ ] **Change the status of several transactions at once:** in the transactions lists (all, or
+- [x] **Change the status of several transactions at once:** in the transactions lists (all, or
       one account's), select several rows and move them to their next status together (e.g. mark
       a month's pending ones as reconciled after checking the bank statement), with the same flow
       as one transaction (planned → pending → reconciled → pending). Needs a backend batch
       endpoint first (all or nothing, one request, each with its version), rather than one
       `PATCH /status` per row from the browser.
+      Done with be-mybudget's `PATCH /transactions/status`: a checkbox per row and "select all on
+      this page" (never an initial balance), one button per change the selection allows ("Mark 3 as
+      reconciled", "Mark 2 as pending"), the count saved, and errors naming the transaction.
 - [ ] **Bug: changing a category fails** (found 2026-12-23): to look into after *Change the
       status of several transactions at once*. Details to collect first: which screen, what was
       changed, and the error shown (with its error id).

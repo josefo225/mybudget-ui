@@ -19,3 +19,27 @@
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
+
+/* The selection checkboxes: a narrow first column. */
+.select {
+  width: 1%;
+}
+
+/* Above the table: what is selected, the status changes it allows, and what was saved. */
+.bulk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.bulk:empty {
+  display: none;
+}
+
+.bulkButtons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
