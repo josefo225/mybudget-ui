@@ -50,6 +50,20 @@ describe('edit recurring transaction page', () => {
     })
   })
 
+  it('saves another category picked in one step, as picking a suggestion does', async () => {
+    const requests = mockRecurringBackend()
+    const user = userEvent.setup()
+    await renderAt('/recurring/rules/3')
+
+    const category = await screen.findByRole('combobox', { name: 'Category' })
+    await user.tripleClick(category)
+    await user.paste('Food › Groceries')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
+    expect(sent(requests, 'PUT')[0].body).toMatchObject({ categoryId: 2 })
+  })
+
   it('says when the rule changed elsewhere, staying on the page', async () => {
     mockRecurringBackend({
       change: () =>

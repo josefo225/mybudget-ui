@@ -204,6 +204,22 @@ describe('edit budget page', () => {
     expect(JSON.stringify(sent(requests, 'PUT')[0].body)).not.toContain('"exchangeRate":"1')
   })
 
+  it('saves another category picked in one step, as picking a suggestion does', async () => {
+    const requests = mockBudgetBackend()
+    const user = userEvent.setup()
+    await renderAt('/budgets/1/edit')
+
+    const category = (await findLine(2)).getByRole('combobox', { name: 'Category' })
+    await user.tripleClick(category)
+    await user.paste('Home')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Changes saved.')).toBeInTheDocument()
+    expect(sent(requests, 'PUT')[0].body).toMatchObject({
+      categories: [{ categoryId: 1 }, { categoryId: 3 }],
+    })
+  })
+
   it('keeps a closed category that is still in the budget', async () => {
     mockBudgetBackend({
       budget: testBudget({

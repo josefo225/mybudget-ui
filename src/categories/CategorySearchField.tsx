@@ -1,4 +1,4 @@
-import { useId, useRef, type ChangeEvent } from 'react'
+import { useId, useRef, useState, type ChangeEvent } from 'react'
 import type { ApiFieldError } from '../api/ApiError.ts'
 import { FieldError } from '../components/FieldError.tsx'
 import page from '../components/Page.module.css'
@@ -51,9 +51,13 @@ export function CategorySearchField({
   const ids = { input: useId(), list: useId(), hint: useId(), error: useId() }
   const refs = { id: useRef<HTMLInputElement>(null), name: useRef<HTMLInputElement>(null) }
   const start = options.find(({ id }) => id === initialId)
+  // The category chosen, kept in state too: React 19 resets a hidden input to its `defaultValue`
+  // on every render of it, which put the starting category back after a pick that re-rendered
+  // the form (e.g. turning Save on), so the old one was saved.
+  const [chosen, setChosen] = useState<CategoryOption | undefined>(start)
   const describedBy = [hint ? ids.hint : '', error ? ids.error : ''].filter(Boolean).join(' ')
 
-  // Set in the same event, before the form's own change handler reads the hidden fields.
+  // Set in the same event too, before the form's own change handler reads the hidden fields.
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget
     const typed = input.value.trim()
@@ -64,6 +68,7 @@ export function CategorySearchField({
       id.value = option ? String(option.id) : ''
       name.value = option?.name ?? ''
     }
+    setChosen(option)
     onChoose?.(option?.id ?? null, typed)
   }
 
@@ -95,15 +100,9 @@ export function CategorySearchField({
         type="hidden"
         name={names.id}
         disabled={disabled}
-        defaultValue={start ? String(start.id) : ''}
+        value={chosen ? String(chosen.id) : ''}
       />
-      <input
-        ref={refs.name}
-        type="hidden"
-        name={names.name}
-        disabled={disabled}
-        defaultValue={start?.name ?? ''}
-      />
+      <input ref={refs.name} type="hidden" name={names.name} disabled={disabled} value={chosen?.name ?? ''} />
       {hint && (
         <p id={ids.hint} className={page.hint}>
           {hint}
