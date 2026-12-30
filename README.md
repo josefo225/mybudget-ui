@@ -4,7 +4,7 @@
 
 The web app of **mybudget**, a personal budget app: accounts in several currencies, their
 balances, transactions, transfers and a category tree. The data and every calculation live in
-the mybudget backend ([be-mybudget](../be-mybudget)); users log in through **gatekeeper**, the
+the mybudget backend ([mybudget-be](https://github.com/josefo225/mybudget-be)); users log in through **gatekeeper**, the
 identity service shared by the owner's apps.
 
 - [FEATURES.md](FEATURES.md): what is done and what comes next.
@@ -12,6 +12,26 @@ identity service shared by the owner's apps.
 - [docs/mybudget-api.md](docs/mybudget-api.md): the backend's API contract (endpoints, shapes,
   error codes, money rules).
 - [docs/gatekeeper-login.md](docs/gatekeeper-login.md): how the login works.
+
+## Screenshots
+
+With invented data.
+
+**Accounts**, grouped by bank or currency, with their totals in the user's currency:
+
+![Home page: accounts grouped by bank](docs/home.png)
+
+**Transactions**, with filters, transfers and planned ones:
+
+![Transactions page: filters and list](docs/transactions.png)
+
+**Budget progress**, planned against actual for each category:
+
+![Budget page: money in and money out by category](docs/budget.png)
+
+**Expenses by category**, between two dates:
+
+![Report page: expenses by category](docs/expenses.png)
 
 ## How it works
 
@@ -48,7 +68,7 @@ identity service shared by the owner's apps.
 Needs Node 22.22 or later (the active LTS is recommended) and Docker.
 
 1. Start gatekeeper and the backend: `docker compose up -d --build` in
-   `../../gatekeeper/gatekeeper-be`, then in `../be-mybudget`. The API answers on
+   `../../gatekeeper/gatekeeper-be`, then in `../mybudget-be`. The API answers on
    `http://localhost:8082`.
 2. Once: sign up on gatekeeper's page, then an admin grants the user access to `mybudget`
    with the role `USER` (in gatekeeper-ui).

@@ -1,6 +1,6 @@
 # mybudget-ui
 
-Web app of **mybudget**, the owner's personal budget app (backend: `../be-mybudget`). A user
+Web app of **mybudget**, the owner's personal budget app (backend: `../mybudget-be`). A user
 keeps their accounts (bank, credit card, cash) in several currencies, records transactions and
 transfers, organizes them in a category tree and sees each account's balance.
 
@@ -16,7 +16,7 @@ copy it with its tests and adapt it, instead of writing it again.
 ## Contracts (read before a feature)
 
 - **[docs/mybudget-api.md](docs/mybudget-api.md):** the backend's contract: endpoints, shapes,
-  error codes, money and date rules, domain rules. A copy of `../be-mybudget/FRONTEND.md`;
+  error codes, money and date rules, domain rules. A copy of `../mybudget-be/FRONTEND.md`;
   when the backend changes, refresh the copy in the same change that uses it.
 - **[docs/gatekeeper-login.md](docs/gatekeeper-login.md):** the login (gatekeeper's
   `INTEGRATION.md`, the frontend part).
@@ -84,7 +84,7 @@ copy it with its tests and adapt it, instead of writing it again.
   - Create PRs against `main` with a summary and test plan. Never merge them.
   - When the work of the plan is complete, suggest a short commit message.
   - Repository: `https://github.com/josefo225/mybudget-ui`.
-- **Backend work happens in a session opened in the backend's repository** (`../be-mybudget`, or
+- **Backend work happens in a session opened in the backend's repository** (`../mybudget-be`, or
   gatekeeper's), following **its** CLAUDE.md, never from here. When the UI needs a backend
   change, describe it for the owner (the endpoint, fields, rules and errors), so they can take it
   to that session.
@@ -469,7 +469,7 @@ The same as gatekeeper-ui's (its files are the reference):
   confirm the port is free. Check the port is free before starting too. Claude starts and
   stops the dev server for the owner's browser checks.
 - **Running the backend locally:** `docker compose up -d --build` in
-  `../../gatekeeper/gatekeeper-be`, then in `../be-mybudget` (API on `http://localhost:8082`,
+  `../../gatekeeper/gatekeeper-be`, then in `../mybudget-be` (API on `http://localhost:8082`,
   Swagger UI at `/swagger-ui.html`).
 - **PR descriptions:** `gh pr create --body-file <file>` (multi-line `--body` breaks in
   PowerShell).
