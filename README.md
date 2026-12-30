@@ -1,5 +1,7 @@
 # mybudget-ui
 
+[![Tests](https://github.com/josefo225/mybudget-ui/actions/workflows/tests.yml/badge.svg)](https://github.com/josefo225/mybudget-ui/actions/workflows/tests.yml)
+
 The web app of **mybudget**, a personal budget app: accounts in several currencies, their
 balances, transactions, transfers and a category tree. The data and every calculation live in
 the mybudget backend ([be-mybudget](../be-mybudget)); users log in through **gatekeeper**, the
