@@ -119,7 +119,7 @@ the backend: login and base currency, accounts, categories, transactions, transf
       on one side can't be chosen on the other) and `/transfers/{id}` (both sides, the rate,
       edit the amounts, each side's status with the flow buttons, delete); transfer rows and
       the transaction page link to it; saving or deleting returns to the list it came from.
-      No base rate: the backend dropped it (be-mybudget *transfer without base rate*); a side
+      No base rate: the backend dropped it (mybudget-be *transfer without base rate*); a side
       with `exchangeRate` "0" shows no rate or base amount. With two currencies the form shows
       the rate of the typed amounts, both ways (display only: the second approved exception
       in CLAUDE.md). The optional `rate` check is left out.
@@ -161,13 +161,13 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       `CategoryField` (a `datalist`; text that is no category is refused before sending; a
       closed category already chosen still offered), `lastDate.ts` (`sessionStorage`, set
       after a create), `formatDate` rearranges the string itself; the transfer's "Edit
-      transfer" section sends the date and description with the amounts (be-mybudget
+      transfer" section sends the date and description with the amounts (mybudget-be
       *account groups*, which also brought `GET /accounts/groups` to the contract copy).
 - [x] **Home page with grouped accounts:** the new page at `/` (the accounts list stays in the
       menu): the accounts grouped by bank or by currency, chosen in the URL, with a total per
       group. Needs a backend endpoint first: the groups with their accounts and totals (by
       currency: in that currency; by bank: in the base currency, which rate is the backend's
-      decision; accounts without a bank in their own group). Done with be-mybudget's
+      decision; accounts without a bank in their own group). Done with mybudget-be's
       `GET /accounts/groups`: grouped by bank by default, open accounts, "Include planned"
       off by default; each group's total as the backend gives it (≈ in the base currency with
       the rates used, marked incomplete or missing without a rate); each account's balance, its
@@ -176,7 +176,7 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       links to it.
 - [x] **Budgets** (needs the backend's budgets): several budgets with a period and a planned
       amount per category; under / at / over per category for a chosen start date. Done with
-      be-mybudget's budgets (the contract copy refreshed, with the recurring and import codes):
+      mybudget-be's budgets (the contract copy refreshed, with the recurring and import codes):
       "Budgets" in the menu; a list with name and status filters; a new page and an edit page
       (`/budgets/:id/edit`, the owner's choice) with category lines searched by typing (the
       transactions' search, now shared as `CategorySearchField`), where a category another line
@@ -184,28 +184,28 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       a start date in the URL (suggested from the period) with "Include planned", as the backend
       calculates it; close / reopen on the edit page.
 - [x] **Recurring transactions** (needs the backend's feature): rules that create planned
-      transactions; asking for the exchange rate when one is saved. Done with be-mybudget's
+      transactions; asking for the exchange rate when one is saved. Done with mybudget-be's
       recurring transactions, in two views (the owner's choice): the due page (`/recurring`,
       "Recurring" in the menu) lists the open rules due until a chosen day (today by default),
       each to save as planned (this time's amount may differ, empty uses the rule's; the rate
       only in another currency; an idempotency key per action) or skip after confirming; the
       rules pages (`/recurring/rules`) list, create and edit them (the account fixed, a warning
       that a new first date restarts the rule), with close / reopen last.
-- [x] **Import bank files** (needs the backend's feature). Done with be-mybudget's import:
+- [x] **Import bank files** (needs the backend's feature). Done with mybudget-be's import:
       "Import a file" on an open account's page and its transactions; choose the format (BAC's
       .xls or the custom CSV, with a template to download) and the file (up to 1 MB), preview it
       (nothing saved), then confirm each row: include it, which recorded transaction it is or
       none (then its description and category), one rate for the file in another currency; all
       or none are saved and the account's transactions say what was created, matched or skipped.
       The API module sends file uploads (`api.upload`).
-- [x] **Expenses by category report:** be-mybudget's `GET /reports/expenses-by-category`: a page
+- [x] **Expenses by category report:** mybudget-be's `GET /reports/expenses-by-category`: a page
       with the category tree for two dates and an optional account, each category's spent amount
       and the total as the backend gives them (never added up here), the "No category" row, and
       a link from each category to its transactions. Done at `/reports/expenses` (Reports in the
       navigation): this month by default, the account filter, "Include planned transactions" and
-      "Include closed accounts" (be-mybudget's `includeInactive`; closed accounts are left out
+      "Include closed accounts" (mybudget-be's `includeInactive`; closed accounts are left out
       by default and offered in the account filter only when included).
-- [x] **Budget money in** (needs be-mybudget's feature *Budget money in*): budget categories get
+- [x] **Budget money in** (needs mybudget-be's feature *Budget money in*): budget categories get
       a type (money in or money out); the budget shows planned and actual totals for money in,
       money out and the balance; each category's progress is colored by its type (going over is
       good for money in). The budget pages break against that backend until this is done.
@@ -213,7 +213,7 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       the planned money in, money out and balance; the progress has a Money in and a Money out
       table (each only when the budget has such lines) and the balance below; money in says
       "Below / On / Above plan", with its colors reversed.
-- [x] **Budget in several currencies** (needs be-mybudget's feature *Budget in several
+- [x] **Budget in several currencies** (needs mybudget-be's feature *Budget in several
       currencies*): each budget category line is planned in its own currency, with an exchange rate
       the user writes (required for another currency than the base one); the totals and the
       progress stay in the base currency, and the progress shows each plan as written.
@@ -228,7 +228,7 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       as one transaction (planned → pending → reconciled → pending). Needs a backend batch
       endpoint first (all or nothing, one request, each with its version), rather than one
       `PATCH /status` per row from the browser.
-      Done with be-mybudget's `PATCH /transactions/status`: a checkbox per row and "select all on
+      Done with mybudget-be's `PATCH /transactions/status`: a checkbox per row and "select all on
       this page" (never an initial balance), one button per change the selection allows ("Mark 3 as
       reconciled", "Mark 2 as pending"), the count saved, and errors naming the transaction.
 - [x] **Bug: changing a category fails** (found 2026-12-23): picking another category from the
@@ -237,7 +237,7 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       change re-rendered the form (turning Save on); the category field now keeps the chosen one
       in state. Tests pick a category in one step on the transaction, rule, budget and import forms.
 
-- [ ] **Automatic tests on GitHub and repository page** (`feature/027-github-tests`): GitHub
+- [x] **Automatic tests on GitHub and repository page** (`feature/027-github-tests`): GitHub
       runs the tests on every pull request and on every change in `main`, and the repository's
       page says what the project is, because it is part of the owner's portfolio.
       - **Workflow:** `.github/workflows/tests.yml` runs `npm ci`, lint, format check, unit
@@ -260,6 +260,9 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       - **Costs:** free while the repository is public and uses the standard machine
         (`ubuntu-latest`). The larger machines are always paid. Don't save files from the tests,
         because the storage can cost money.
+- [x] **Portfolio README** (`feature/028-portfolio-readme`): four screenshots with invented data
+      (`docs/*.png`), and the backend's new name, `mybudget-be`, in every document. The README's
+      link to it was broken, and now goes to GitHub.
 - [ ] **Import tests through the page:** Vitest 5.1 can't read a jsdom 31 file into the router's
       request (its error calls it a Vitest bug; jsdom 30 then fails in Node's form parser), so the
       import page's preview is tested on the action and the confirmation on its own. When a

@@ -1,6 +1,6 @@
 # mybudget API — the backend contract
 
-What the mybudget backend (`../be-mybudget`, Spring, `http://localhost:8082` locally) offers this
+What the mybudget backend (`../mybudget-be`, Spring, `http://localhost:8082` locally) offers this
 app: endpoints, shapes, error codes and the rules the UI must follow. Taken from the backend's
 `FRONTEND.md` on 2026-12-23; **the backend's file is the source of truth**. When the backend
 changes (a new feature, a new endpoint or code), refresh this file from it in the same change
