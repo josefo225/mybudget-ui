@@ -56,11 +56,22 @@ copy it with its tests and adapt it, instead of writing it again.
 
 ## Working rules
 
+- **Exceptions to the rules.** When Claude considers it necessary, it can propose an exception to
+  any rule in this file, but it always asks the user first, explains why, and waits for the
+  answer. No rule can be skipped with only a warning.
+- **Only this repository.** Never work in another repository or project than the one the session
+  has open: no file changes, no branches, no git. Reading the others and running them locally is
+  fine. The only place outside to write in is the workspace guide (next rule).
+- **Important decisions are stored in the workspace guide.** When a decision matters for the
+  future, add one line to `../../claude/decisions.md` (date, project, decision, why), and keep
+  the detail here.
 - **Approval before any file change.** Before creating or modifying any file, describe what
   will be done. For several changes, give a numbered task list. Implement only after the user
   approves it. Unrelated or additional changes found along the way need a new approval.
-- **Plan tools upfront.** If a feature needs a helper tool (a package to install, browser
-  automation, a script), propose it in the plan, not in the middle of the work.
+- **Libraries and tools go in the plan.** While planning a feature, look for libraries, packages
+  or tools that can help, and propose the useful ones in the plan (what for, and why it is better
+  than doing without it). Never propose or add one during the execution: if one turns out to be
+  needed, stop and go back to the plan with the user.
 - **One branch per feature.** Never work on `main`. Before starting a new feature, check
   whether `main` has changes to pull from `origin`; if it does, ask the user before pulling.
   Then suggest a branch name (`feature/NNN-short-name`, numbered in sequence) and ask the
@@ -71,10 +82,12 @@ copy it with its tests and adapt it, instead of writing it again.
   - Push only what the user has committed; if there are uncommitted changes, warn before pushing.
   - Never force-push and never push to `main`; only feature branches.
   - Create PRs against `main` with a summary and test plan. Never merge them.
+  - When the work of the plan is complete, suggest a short commit message.
   - Repository: `https://github.com/josefo225/mybudget-ui`.
-- **Backend work happens in the backend's repository** (`../be-mybudget`, or gatekeeper's),
-  following **its** CLAUDE.md: its own branch from its `main`, its FEATURES.md, its checks and
-  its PR. Never put backend files on this repository's branch.
+- **Backend work happens in a session opened in the backend's repository** (`../be-mybudget`, or
+  gatekeeper's), following **its** CLAUDE.md, never from here. When the UI needs a backend
+  change, describe it for the owner (the endpoint, fields, rules and errors), so they can take it
+  to that session.
 - **Registrations are data, not configuration.** The `mybudget-web` client and the users'
   access are created through gatekeeper's admin UI (gatekeeper-ui), never by editing
   gatekeeper's config or SQL.
@@ -460,8 +473,8 @@ The same as gatekeeper-ui's (its files are the reference):
   Swagger UI at `/swagger-ui.html`).
 - **PR descriptions:** `gh pr create --body-file <file>` (multi-line `--body` breaks in
   PowerShell).
-- **No Python** on this machine: helper scripts in Node (`.mjs` in the session's scratchpad,
-  never in the repository).
+- **No Python** on this machine: helper scripts in Node (`.mjs` in
+  `C:\Users\josef\Downloads\claude\`, never in the repository).
 
 ## Finishing a feature
 
