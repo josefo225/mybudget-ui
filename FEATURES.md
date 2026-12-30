@@ -237,26 +237,26 @@ Done after Phase 1, in any order the owner chooses. Several need a backend featu
       change re-rendered the form (turning Save on); the category field now keeps the chosen one
       in state. Tests pick a category in one step on the transaction, rule, budget and import forms.
 
-- [ ] **Automatic tests on GitHub and repository page** (started, then paused by the owner on
-      2026-12-29): GitHub runs the tests on every pull request and on every change in `main`,
-      and the repository's page says what the project is, because it is part of the owner's
-      portfolio.
-      - **Done so far:** `.github/workflows/tests.yml` was written on 2026-12-29. It has never
-        run on GitHub. It runs `npm ci`, lint, format check, unit tests and build. The
-        Playwright checks in `e2e/` are not included: they need gatekeeper and its data running.
-      - **Result:** All 377 tests passed twice in clean Linux containers with 4 processors.
+- [ ] **Automatic tests on GitHub and repository page** (`feature/027-github-tests`): GitHub
+      runs the tests on every pull request and on every change in `main`, and the repository's
+      page says what the project is, because it is part of the owner's portfolio.
+      - **Workflow:** `.github/workflows/tests.yml` runs `npm ci`, lint, format check, unit
+        tests and build, on every pull request and every push to `main` (no manual runs, no
+        schedule). Node 26 only (the active LTS; change it when the LTS changes). Actions on
+        major tags (`actions/checkout@v7`, `actions/setup-node@v7`, the latest on 2026-12-29),
+        read-only permissions. The Playwright checks in `e2e/` are not included: they need
+        gatekeeper and its data running.
+      - **Required check:** after the first green run, the owner makes "Tests" a required check
+        on `main` in GitHub (Settings → Rules).
+      - **README:** the workflow's status badge at the top.
       - **A test to watch:** the slowest one, "creates a budget with several categories, then
         opens its page" (`src/budgets/NewBudgetPage.test.tsx`), takes under 2 seconds, but
-        passed its 5-second limit once on an overloaded computer. If it fails at random on
-        GitHub, look there first.
-      - **To continue:** use a new branch from an updated `main`, check the latest versions of
-        the `actions/…` in the file, open the PR and check that the tests pass there. Then mark
-        this feature `[x]`.
-      - **GitHub page:** the repository `mybudget-ui` has no description or topics. Proposed
-        ones, not approved or published yet. Description: "Personal finance web app: accounts,
-        transactions, transfers and budgets in several currencies. React and TypeScript."
-        Topics: react, typescript, vite, react-router, personal-finance, budgeting,
-        openid-connect, vitest, playwright.
+        passed its 5-second limit once on an overloaded computer. It stays as it is; if it fails
+        at random on GitHub, look there first.
+      - **GitHub page:** published with `gh repo edit` once the tests pass on GitHub.
+        Description: "Personal finance web app: accounts, transactions, transfers and budgets in
+        several currencies. React and TypeScript." Topics: react, typescript, vite,
+        react-router, personal-finance, budgeting, openid-connect, vitest, playwright.
       - **Costs:** free while the repository is public and uses the standard machine
         (`ubuntu-latest`). The larger machines are always paid. Don't save files from the tests,
         because the storage can cost money.
